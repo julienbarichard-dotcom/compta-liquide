@@ -81,7 +81,7 @@ textarea{min-height:230px;resize:vertical}
 dl{margin:0 0 18px}dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--trait)}
 dt{color:var(--doux)}dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}
 .danger{border-color:var(--alerte);color:var(--alerte)}
-.petit{font-size:15px}
+.petit{font-size:15px}#camDetail{white-space:pre-line;overflow-wrap:anywhere;user-select:text}
 .pas{display:flex;align-items:center;gap:10px;margin:0 0 18px}.pas strong{flex:1;text-align:center;font-size:19px}.pas button{width:54px;margin:0;padding:0;font-size:28px}
 .heros{padding:18px 16px;margin:0 0 10px;border-radius:10px;background:var(--bloc)}.heros span,.heros small,.chiffre span,.chiffre small{display:block;color:var(--doux)}.heros strong{display:block;font-size:38px;line-height:1.2}
 .chiffres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.chiffre{padding:12px 14px;border-radius:10px;background:var(--bloc)}.chiffre strong{display:block;font-size:21px;overflow-wrap:anywhere}.chiffre small,.heros small{font-size:15px}
@@ -273,8 +273,10 @@ i.r{background:var(--vert)}i.d{background:var(--trait)}
 <img id="camImage" alt="Photo prise" hidden>
 <button class="plein" id="camPrendre" hidden>Prendre la photo</button>
 <button class="plein" id="camUtiliser" hidden>Utiliser cette photo</button>
+<button id="camChanger" hidden>Changer d'objectif</button>
 <button id="camReprendre" hidden>Reprendre</button>
 <button id="camEssayer" hidden>Réessayer</button>
+<p id="camDetail" class="doux petit" hidden></p>
 <button class="lien" id="camAnnuler">Annuler</button>
 </section>
 
@@ -708,7 +710,7 @@ function arreterCamera() {
   flux = null; $('camVideo').srcObject = null; $('camImage').removeAttribute('src');
 }
 function camVoir(ids, titre, etat) {
-  ['camVideo', 'camImage', 'camPrendre', 'camUtiliser', 'camReprendre', 'camEssayer'].forEach(function (i) { $(i).hidden = ids.indexOf(i) < 0; });
+  ['camVideo', 'camImage', 'camPrendre', 'camUtiliser', 'camReprendre', 'camEssayer', 'camChanger', 'camDetail'].forEach(function (i) { $(i).hidden = ids.indexOf(i) < 0; });
   $('camTitre').textContent = titre; $('camEtat').textContent = etat || ''; $('camEtat').hidden = !etat;
 }
 function camPanne(e) {
@@ -717,28 +719,92 @@ function camPanne(e) {
   if (n === 'NotAllowedError' || n === 'SecurityError') t = 'L\'accès à la caméra est refusé. Autorise-la dans les réglages du téléphone, pour Chrome ou Compta Liquide, puis réessaie.';
   if (n === 'NotFoundError') t = 'Aucune caméra trouvée sur cet appareil.';
   if (n === 'Absente') t = 'Ce navigateur ne donne pas accès à la caméra. Ouvre l\'app dans Chrome ou Safari.';
-  camVoir(['camEssayer'], 'Caméra indisponible', t + ' Tu peux aussi annuler et importer une photo ou un PDF.');
+  $('camDetail').textContent = 'Détail technique, à envoyer en capture :\n' + camJournal.concat((navigator.userAgent.match(/(Android [\d.]+|iPhone OS [\d_]+|Chrome\/[\d.]+|Version\/[\d.]+)/g) || []).join(', ')).join('\n');
+  camVoir(['camEssayer', 'camDetail'], 'Caméra indisponible', t + ' Tu peux aussi annuler et importer une photo ou un PDF.');
 }
-async function ouvrirCamera() {
-  erreur(); arreterCamera();
-  var essai = camEssai, tailles = [{ width: { ideal: 3840 }, height: { ideal: 2160 } }, { width: { ideal: 1920 }, height: { ideal: 1080 } }, {}], s, panne;
-  ecran('camera');
-  camVoir([], 'Ouverture de la caméra', 'Si le téléphone le demande, autorise la caméra.');
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camPanne({ name: 'Absente' });
-  for (var i = 0; i < tailles.length && !s; i++) {
-    try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign({ facingMode: { ideal: 'environment' } }, tailles[i]) }); }
-    catch (e) { panne = e; if (/NotAllowed|Security|NotFound/.test(e.name)) break; }
-    if (essai !== camEssai) { if (s) s.getTracks().forEach(function (t) { t.stop(); }); return; }
+/** Petit réglage gardé sur ce téléphone. */
+function memoire(cle, valeur) { try { if (valeur === undefined) return localStorage.getItem(cle); localStorage.setItem(cle, valeur); } catch (e) { return null; } }
+var camJournal = [], camObjectifs = [], camActuel = '';
+function attendre(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+/** Vrai dès que de nouvelles images arrivent vraiment, faux si le capteur reste muet. */
+async function imagesArrivent(ms) {
+  var v = $('camVideo'), depart = v.currentTime, fin = Date.now() + ms;
+  while (Date.now() < fin) {
+    if (v.readyState >= 2 && v.videoWidth && v.currentTime !== depart) return true;
+    await attendre(100);
   }
-  if (!s) return camPanne(panne);
-  flux = s;
-  var v = $('camVideo'), piste = s.getVideoTracks()[0];
-  piste.onended = function () { if (flux === s) camPanne(); };
-  try { if (piste.getCapabilities && (piste.getCapabilities().focusMode || []).indexOf('continuous') >= 0) piste.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function () {}); } catch (e) { /* mise au point du téléphone */ }
-  var image = new Promise(function (ok, ko) { v.onloadeddata = ok; setTimeout(function () { ko(new Error('muette')); }, 10000); });
-  v.srcObject = s; v.play().catch(function () {});
-  try { await image; } catch (e) { if (essai === camEssai) camPanne(); return; }
-  if (essai === camEssai) camVoir(['camVideo', 'camPrendre'], 'Cadre le document', 'Tout le document doit être visible et net.');
+  return false;
+}
+function lacher() { if (flux) flux.getTracks().forEach(function (t) { t.stop(); }); flux = null; $('camVideo').srcObject = null; }
+/** Objectifs arrière connus. Les noms n'existent qu'une fois l'accès accordé. */
+async function listerObjectifs() {
+  try {
+    var t = (await navigator.mediaDevices.enumerateDevices()).filter(function (d) { return d.kind === 'videoinput' && d.deviceId; });
+    var arriere = t.filter(function (d) { return !/front|avant|user|facetime/i.test(d.label); });
+    camObjectifs = arriere.length ? arriere : t;
+  } catch (e) { camObjectifs = []; }
+}
+function objectifSuivant() {
+  var i = camObjectifs.map(function (d) { return d.deviceId; }).indexOf(camActuel);
+  return camObjectifs.length ? camObjectifs[(i + 1) % camObjectifs.length].deviceId : '';
+}
+/** Un seul essai : ouvre cet objectif à cette taille et attend de vraies images. Rend null si c'est bon, sinon l'erreur. */
+async function essayerObjectif(id, l, h, essai) {
+  var nom = (camObjectifs.filter(function (d) { return d.deviceId === id; })[0] || {}).label || (id ? 'objectif' : 'arrière par défaut'), s, e;
+  try {
+    s = await navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign({ width: { ideal: l }, height: { ideal: h } }, id ? { deviceId: { exact: id } } : { facingMode: { ideal: 'environment' } }) });
+    if (essai !== camEssai) { s.getTracks().forEach(function (t) { t.stop(); }); return null; }
+    var v = $('camVideo'); flux = s; v.srcObject = s; v.play().catch(function () {});
+    if (await imagesArrivent(6000)) return null;
+    e = { name: 'Muette', message: 'aucune image en 6 s' };
+  } catch (x) { e = x; }
+  if (essai !== camEssai) return null;
+  camJournal.push(nom + ', ' + l + 'x' + h + ' : ' + e.name + (e.message ? ' (' + e.message + ')' : ''));
+  lacher(); return e;
+}
+/** Départ en qualité légère, car certains téléphones bloquent sur une grande taille. On monte ensuite, si le capteur suit. */
+async function ouvrirCamera(voulu) {
+  erreur(); arreterCamera(); camJournal = [];
+  var essai = camEssai, panne, garde = memoire('objectif') || '', v = $('camVideo');
+  if (typeof voulu !== 'string') voulu = '';
+  ecran('camera'); camVoir(['camVideo'], 'Ouverture de la caméra', 'Si le téléphone le demande, autorise la caméra.');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camPanne({ name: 'Absente' });
+  await listerObjectifs(); if (essai !== camEssai) return;
+  var connu = function (id) { return camObjectifs.some(function (d) { return d.deviceId === id; }); }, premier = voulu || (connu(garde) ? garde : '');
+  var faits = [], file = [[premier, 1280, 720], [premier, 640, 480]], ajoute = false;
+  while (file.length) {
+    var x = file.shift();
+    if (faits.length) { camVoir(['camVideo'], 'Ouverture de la caméra', 'Pas de réponse, j\'essaie autrement (' + (faits.length + 1) + ')…'); await attendre(700); if (essai !== camEssai) return; }
+    faits.push(x); panne = await essayerObjectif(x[0], x[1], x[2], essai);
+    if (essai !== camEssai) return;
+    if (!panne) break;
+    if (/NotAllowed|Security/.test(panne.name)) break;
+    if (!file.length && !ajoute) {
+      ajoute = true; await listerObjectifs(); if (essai !== camEssai) return;
+      if (premier) file.push(['', 1280, 720]);
+      camObjectifs.forEach(function (d) { if (d.deviceId !== premier) file.push([d.deviceId, 1280, 720]); });
+    }
+  }
+  if (panne) return camPanne(panne);
+  await listerObjectifs(); if (essai !== camEssai) return;
+  var bon = faits[faits.length - 1], piste = flux.getVideoTracks()[0];
+  camActuel = (piste.getSettings && piste.getSettings().deviceId) || bon[0];
+  if (bon[1] === 1280 && memoire('camLegere') !== camActuel) {
+    camVoir(['camVideo'], 'Ouverture de la caméra', 'Réglage de la netteté…');
+    var monte = false;
+    try { await Promise.race([piste.applyConstraints({ width: { ideal: 1920 }, height: { ideal: 1080 } }), attendre(4000).then(function () { throw new Error('délai'); })]); monte = await imagesArrivent(4000); } catch (e) { /* on revient à la taille légère */ }
+    if (essai !== camEssai) return;
+    if (!monte) {
+      memoire('camLegere', camActuel); lacher(); await attendre(700); if (essai !== camEssai) return;
+      panne = await essayerObjectif(bon[0], bon[1], bon[2], essai);
+      if (essai !== camEssai) return;
+      if (panne) return camPanne(panne);
+      piste = flux.getVideoTracks()[0];
+    }
+  }
+  memoire('objectif', camActuel);
+  piste.onended = function () { if (flux && flux.getVideoTracks()[0] === piste) { camJournal.push('caméra coupée par le téléphone'); camPanne(); } };
+  camVoir(['camVideo', 'camPrendre'].concat(camObjectifs.length > 1 ? ['camChanger'] : []), 'Cadre le document', 'Tout le document doit être visible et net.');
 }
 function prendrePhoto() {
   var v = $('camVideo');
@@ -1171,7 +1237,7 @@ function ouvrirEvenement(nom) {
 }
 
 // ----- Nouvelle version -----
-var VERSION = 'c817ad8217fc', nouvelleVersion = '', vuVersion = 0;
+var VERSION = '97cd1a2cae13', nouvelleVersion = '', vuVersion = 0;
 /** Compare avec la version en ligne, à l'ouverture, au retour dans l'app et toutes les 15 minutes. */
 function chercherVersion() {
   if (document.hidden || Date.now() - vuVersion < 60000) return;
@@ -1208,7 +1274,9 @@ $('formCode').onsubmit = entrer; $('formCodes').onsubmit = choisirCodes; $('form
 $('ouvrirGroq').onclick = function () { erreur(); ecran('groq'); };
 $('groqPlusTard').onclick = function () { erreur(); sansGroq = true; ecran('accueil'); };
 $('fichier').onchange = choisir;
-$('photo').onclick = $('camReprendre').onclick = $('camEssayer').onclick = ouvrirCamera;
+$('photo').onclick = $('camReprendre').onclick = ouvrirCamera;
+$('camChanger').onclick = function () { ouvrirCamera(objectifSuivant()); };
+$('camEssayer').onclick = ouvrirCamera;
 $('camPrendre').onclick = prendrePhoto;
 $('camUtiliser').onclick = function () { doc = camPhoto; nouveauDoc(); };
 $('camAnnuler').onclick = function () { ecran('source'); };
