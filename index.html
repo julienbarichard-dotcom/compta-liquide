@@ -6,8 +6,17 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#2B2D2F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Compta Liquide">
 <title>Compta Liquide</title>
+<script>
+// iPhone : sans manifeste, l'icône garde l'adresse complète, avec le lien après le #. Avec lui, elle le perdrait.
+var IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (!IPHONE) document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="app.webmanifest">');
+var installation = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installation = e; if (window.montrerInstallation) window.montrerInstallation(); });
+</script>
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icone-512.png">
@@ -230,6 +239,10 @@ textarea{min-height:230px;resize:vertical}
 <p id="finiLien"></p>
 <button class="plein" data-accueil>Retour à l'accueil</button>
 </section>
+<div id="installer" hidden>
+<button id="installerOk" hidden>Installer l'app sur ce téléphone</button>
+<p id="installerIphone" class="doux" hidden>Pour l'installer : ouvre cette page dans Safari, touche Partager, puis « Sur l'écran d'accueil ».</p>
+</div>
 </main>
 <script>
 (function () {
@@ -258,9 +271,16 @@ function lireLien(texte) {
   var m = /(?:#|\/macros\/s\/)([\w-]{40,200})(?:\/exec)?$/.exec(String(texte).trim());
   return m ? m[1] : '';
 }
+/** Propose l'installation, sauf si l'app est déjà ouverte depuis son icône. */
+window.montrerInstallation = function () {
+  var installee = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  $('installerOk').hidden = !installation; $('installerIphone').hidden = !IPHONE;
+  $('installer').hidden = installee || !script || (!installation && !IPHONE);
+};
 function demarrer() {
   script = lireLien(location.hash);
   try { if (script) localStorage.setItem('script', script); else script = localStorage.getItem('script') || ''; } catch (e) { /* navigation privée */ }
+  window.montrerInstallation();
   if (!script) return ecran('lienApp');
   if (!location.hash) history.replaceState(null, '', '#' + script);
   ecran('', 'Chargement…');
@@ -709,6 +729,12 @@ $('formLien').onsubmit = function (ev) {
   if (!id) return erreur('Ce lien n\'est pas celui de l\'app.');
   history.replaceState(null, '', '#' + id); demarrer();
 };
+$('installerOk').onclick = function () {
+  var i = installation; if (!i) return;
+  installation = null; i.prompt(); i.userChoice.then(window.montrerInstallation);
+};
+window.addEventListener('appinstalled', function () { installation = null; window.montrerInstallation(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { /* l'app marche sans */ });
 $('reessayer').onclick = function () { erreur(); demarrer(); };
 demarrer();
 })();
