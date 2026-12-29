@@ -37,6 +37,7 @@ p{margin:0 0 14px}
 .doux{color:var(--doux)}
 button,.bouton{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:12px 18px;margin:0 0 12px;border:2px solid var(--vert);border-radius:10px;background:transparent;color:var(--clair);font:700 17px/1.2 'Space Grotesk',Arial,sans-serif;text-align:center;cursor:pointer}
 .plein{background:var(--vert);color:var(--nuit)}
+#camVideo,#camImage{display:block;width:100%;max-height:66vh;object-fit:contain;background:#000;border-radius:10px;margin:0 0 14px}
 .lien{border-color:transparent;color:var(--doux);font-weight:500;text-decoration:underline}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible,.bouton:focus-within{outline:3px solid var(--clair);outline-offset:3px}
@@ -68,6 +69,15 @@ a{color:var(--vert)}
 #compteSolde{font-size:26px;font-weight:700;margin:0 0 16px}
 .deux{display:flex;gap:8px}
 textarea{min-height:230px;resize:vertical}
+.grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 8px}
+.tuile{position:relative;flex-direction:column;justify-content:flex-start;gap:8px;min-height:112px;padding:16px 6px 10px;margin:0;border-color:transparent;background:var(--bloc);font-size:15px;line-height:1.2}
+.tuile svg{width:36px;height:36px;flex:none;fill:none;stroke:var(--vert);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tuile:active{border-color:var(--vert)}
+.large{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nombre{position:absolute;top:8px;right:8px;min-width:26px;padding:3px 7px;border-radius:13px;background:var(--vert);color:var(--nuit);font-size:15px}
+.nombre.tard{background:var(--alerte)}
+#comptes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#comptes .solde{flex-direction:column;align-items:flex-start;gap:4px;margin:0;padding:12px 14px;font-weight:500;font-size:15px;border-color:var(--trait)}
 .compteur{color:var(--vert);font-weight:700}
 </style>
 </head>
@@ -120,18 +130,64 @@ textarea{min-height:230px;resize:vertical}
 </section>
 
 <section id="accueil" hidden>
-<h1>Ajouter un document</h1>
-<label class="bouton plein">Prendre une photo<input class="cache" id="photo" type="file" accept="image/*" capture="environment"></label>
-<label class="bouton">Importer une photo ou un PDF<input class="cache" id="fichier" type="file" accept="image/*,application/pdf"></label>
+<h1>Ajouter</h1>
+<div class="grille">
+<button type="button" class="tuile" id="tFacture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg><span>Facture reçue</span></button>
+<button type="button" class="tuile" id="tTicket"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6L6 21z"/><path d="M9 8h6M9 12h6"/></svg><span>Ticket, frais</span></button>
+<button type="button" class="tuile" id="tDevis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10v7M5 3v18h6"/><path d="M8 8h4M8 12h3M13 21l.8-3.2L19 12.5l2.5 2.5-5.3 5.2z"/></svg><span>Devis</span></button>
+<button type="button" class="tuile" id="tRecette"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 14v6h16v-6"/></svg><span>Recette</span></button>
+<button type="button" class="tuile" id="tAvance"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v0M18 15v0"/></svg><span>Avance</span></button>
+<button type="button" class="tuile" id="tRembourser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg><span>Rembour&shy;sement</span></button>
+</div>
+<h2>Qui doit quoi</h2>
 <div id="comptes"></div>
+<h2>Suivre et régler</h2>
+<div class="grille large">
+<button type="button" class="tuile" id="tAttente"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Factures à payer ou à encaisser</span><b class="nombre" id="nAttente" hidden></b></button>
+<button type="button" class="tuile" id="tSuiviDevis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M8 9h8M8 12.5h5"/></svg><span>Devis sans réponse</span><b class="nombre" id="nDevis" hidden></b></button>
+<button type="button" class="tuile" id="ouvrirAlertes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg><span>Alertes par mail</span></button>
+<button type="button" class="tuile" id="ouvrirGroq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg><span>Clé Groq</span></button>
+</div>
+</section>
+
+<section id="source" hidden>
+<h1 id="sourceTitre"></h1>
+<p id="sourceTexte" class="doux"></p>
+<button class="plein" id="photo">Prendre une photo</button>
+<label class="bouton">Importer une photo ou un PDF<input class="cache" id="fichier" type="file" accept="image/*,application/pdf"></label>
+<button class="lien" data-retour>Annuler</button>
+</section>
+
+<section id="membre" hidden>
+<h1 id="membreTitre"></h1>
+<div id="membres"></div>
+<button class="lien" data-retour>Annuler</button>
+</section>
+
+<section id="suiviAttente" hidden>
 <div id="enAttente"></div>
+<button class="lien" data-retour>Retour à l'accueil</button>
+</section>
+
+<section id="suiviDevis" hidden>
 <div id="devis"></div>
-<button class="lien" id="ouvrirAlertes">Alertes par mail</button>
-<button class="lien" id="ouvrirGroq">Changer la clé Groq</button>
+<button class="lien" data-retour>Retour à l'accueil</button>
+</section>
+
+<section id="camera" hidden>
+<h1 id="camTitre">Cadre le document</h1>
+<p id="camEtat" class="doux" role="status"></p>
+<video id="camVideo" playsinline muted hidden></video>
+<img id="camImage" alt="Photo prise" hidden>
+<button class="plein" id="camPrendre" hidden>Prendre la photo</button>
+<button class="plein" id="camUtiliser" hidden>Utiliser cette photo</button>
+<button id="camReprendre" hidden>Reprendre</button>
+<button id="camEssayer" hidden>Réessayer</button>
+<button class="lien" id="camAnnuler">Annuler</button>
 </section>
 
 <section id="choix" hidden>
-<h1>C'est quoi ?</h1>
+<h1 id="choixTitre"></h1>
 <img id="apercu" alt="Aperçu du document" hidden>
 <p id="nomPdf" class="doux" hidden></p>
 <fieldset><legend>Sens</legend><div class="choix">
@@ -275,7 +331,7 @@ function lireLien(texte) {
 window.montrerInstallation = function () {
   var installee = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   $('installerOk').hidden = !installation; $('installerIphone').hidden = !IPHONE;
-  $('installer').hidden = installee || !script || (!installation && !IPHONE);
+  $('installer').hidden = installee || !script || !/^(accueil|connexion|codes)$/.test(ouvert) || (!installation && !IPHONE);
 };
 function demarrer() {
   script = lireLien(location.hash);
@@ -297,7 +353,11 @@ function erreur(e) {
   }
   if (e) m.scrollIntoView({ block: 'center' });
 }
+var ouvert = '', PROFONDS = /^(source|membre|suivi|camera|choix|verif|payer|relancer|compte|avance|solder|alertes|fini)/;
 function ecran(id, texte) {
+  if (PROFONDS.test(id) && !(history.state && history.state.app)) history.pushState({ app: 1 }, '');
+  ouvert = id; window.montrerInstallation();
+  if (id !== 'camera') arreterCamera();
   document.querySelectorAll('main > section').forEach(function (s) { s.hidden = s.id !== id; });
   $('attente').hidden = !!id;
   $('attente').textContent = texte || '';
@@ -314,7 +374,7 @@ function reference() {
   var t = new Uint8Array(16); crypto.getRandomValues(t);
   return Array.prototype.map.call(t, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
 }
-/** « 1 500,00 », « 1.500,00 » et « 1500.5 » donnent un nombre ; tout le reste donne NaN. */
+/** « 1 500,00 », « 1.5,00 » et « 1500.5 » donnent un nombre ; tout le reste donne NaN. */
 function nombre(s) {
   s = String(s).replace(/[\s\u00a0\u202f€]/g, '');
   if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
@@ -355,16 +415,17 @@ function charger() {
     remplir($('evenement'), [FRAIS].concat(ev, [{ nom: '+ Nouvel événement', valeur: NOUVEAU }]), 'Choisir…');
     payeurs($('payeurs'), 'payeur', adapter); payeurs($('pPayeurs'), 'pPayeur', modePaiement);
     afficherComptes(); afficherAttente(); afficherDevis();
-    $('ouvrirGroq').textContent = d.cleGroq ? 'Changer la clé Groq' : 'Ajouter la clé Groq';
+    $('ouvrirGroq').querySelector('span').textContent = d.cleGroq ? 'Changer la clé Groq' : 'Ajouter la clé Groq';
     ecran(d.cleGroq || sansGroq ? 'accueil' : 'groq');
   }).catch(function (e) { ecran('', 'L\'app n\'a pas pu charger les tableaux.'); erreur(e); });
 }
 function afficherAttente() {
   var z = $('enAttente'); z.textContent = '';
-  var h = document.createElement('h2'), n = donnees.attente.length;
+  var h = document.createElement('h1'), n = donnees.attente.length;
   h.textContent = n ? (n === 1 ? '1 facture en attente de paiement' : n + ' factures en attente de paiement') : 'Aucune facture en attente';
-  if (n) h.className = 'compteur';
   z.appendChild(h);
+  var tard = donnees.attente.some(function (f) { return f.echeance && jours(f.echeance, donnees.aujourdhui) > 0; });
+  $('nAttente').hidden = !n; $('nAttente').textContent = n; $('nAttente').classList.toggle('tard', tard);
   donnees.attente.forEach(function (f) {
     var b = document.createElement('div'); b.className = 'facture';
     var t = document.createElement('strong'); t.textContent = f.tiers + ', ' + euros(f.montant);
@@ -395,9 +456,9 @@ function noterRelance(b, x) {
 }
 function afficherDevis() {
   var z = $('devis'); z.textContent = '';
-  if (!donnees.devis.length) return;
-  var h = document.createElement('h2'); h.className = 'compteur';
-  h.textContent = donnees.devis.length === 1 ? '1 devis envoyé, sans réponse' : donnees.devis.length + ' devis envoyés, sans réponse';
+  var h = document.createElement('h1'), n = donnees.devis.length;
+  $('nDevis').hidden = !n; $('nDevis').textContent = n;
+  h.textContent = !n ? 'Aucun devis sans réponse' : n === 1 ? '1 devis envoyé, sans réponse' : donnees.devis.length + ' devis envoyés, sans réponse';
   z.appendChild(h);
   donnees.devis.forEach(function (x) {
     var b = document.createElement('div'), t = document.createElement('strong'), i = document.createElement('div'), d = document.createElement('div');
@@ -418,12 +479,25 @@ function phraseSolde(c) {
 }
 function afficherComptes() {
   var z = $('comptes'); z.textContent = '';
-  var h = document.createElement('h2'); h.className = 'compteur'; h.textContent = 'Qui doit quoi'; z.appendChild(h);
-  donnees.comptes.forEach(function (c) {
-    var b = bouton('', function () { ouvrirCompte(c); }), t = document.createElement('span'), m = document.createElement('strong');
+  listeComptes(z, donnees.comptes, ouvrirCompte);
+}
+function listeComptes(z, comptes, action) {
+  z.textContent = '';
+  comptes.forEach(function (c) {
+    var b = bouton('', function () { action(c); }), t = document.createElement('span'), m = document.createElement('strong');
     b.className = 'solde'; t.textContent = phraseSolde(c); m.textContent = euros(Math.abs(c.solde));
     m.className = c.solde > 0 ? 'doit' : c.solde < 0 ? 'du' : ''; b.append(t, m); z.appendChild(b);
   });
+}
+/** Avance et remboursement, directement depuis l'accueil : il reste à choisir la personne. */
+function choisirMembre(titre, comptes, action) {
+  erreur(); $('membreTitre').textContent = comptes.length ? titre : 'Tout le monde est à jour';
+  listeComptes($('membres'), comptes, function (c) { compte = c; action(); }); ecran('membre');
+}
+/** Une tuile de l'accueil ouvre l'ajout avec le sens et le document déjà choisis. */
+function ajouter(titre, texte, sens, nature) {
+  erreur(); prevu = { sens: sens, nature: nature };
+  $('sourceTitre').textContent = titre; $('sourceTexte').textContent = texte; ecran('source');
 }
 function ouvrirCompte(c) {
   erreur(); compte = c;
@@ -446,7 +520,7 @@ function repondre(x, statut) {
   erreur(); ecran('', 'Enregistrement…');
   serveur('repondreDevis', { operation: reference(), annee: x.annee, cle: x.reference, statut: statut })
     .then(function () { fini('Devis ' + statut.toLowerCase(), 'Le statut est à jour dans le tableau.'); })
-    .catch(function (e) { ecran('accueil'); erreur(e); });
+    .catch(function (e) { ecran('suiviDevis'); erreur(e); });
 }
 function ouvrirRelance(genre, x) {
   erreur(); relance = { genre: genre, x: x, operation: reference() };
@@ -528,10 +602,66 @@ function preparerImage(f) {
       URL.revokeObjectURL(u);
       ok({ type: 'image/jpeg', contenu: garde.split(',')[1], images: [petit.split(',')[1]], texte: '', apercu: petit });
     };
-    i.onerror = function () { URL.revokeObjectURL(u); ko(new Error('Photo illisible. Essaie en JPEG, ou prends-la depuis l\'app.')); };
+    i.onerror = function () { URL.revokeObjectURL(u); ko(new Error('Photo illisible. Essaie en JPEG, ou prends-la dans l\'app.')); };
     i.src = u;
   });
 }
+// ----- Appareil photo dans la page (sans l'app Appareil photo du téléphone) -----
+var prevu = { sens: '', nature: '' };
+var flux = null, camEssai = 0, camPhoto = null;
+function arreterCamera() {
+  camEssai++; camPhoto = null;
+  if (flux) flux.getTracks().forEach(function (t) { t.stop(); });
+  flux = null; $('camVideo').srcObject = null; $('camImage').removeAttribute('src');
+}
+function camVoir(ids, titre, etat) {
+  ['camVideo', 'camImage', 'camPrendre', 'camUtiliser', 'camReprendre', 'camEssayer'].forEach(function (i) { $(i).hidden = ids.indexOf(i) < 0; });
+  $('camTitre').textContent = titre; $('camEtat').textContent = etat || ''; $('camEtat').hidden = !etat;
+}
+function camPanne(e) {
+  arreterCamera();
+  var n = e && e.name, t = 'Le capteur photo ne répond pas. Ferme les autres apps, redémarre le téléphone, puis réessaie.';
+  if (n === 'NotAllowedError' || n === 'SecurityError') t = 'L\'accès à la caméra est refusé. Autorise-la dans les réglages du téléphone, pour Chrome ou Compta Liquide, puis réessaie.';
+  if (n === 'NotFoundError') t = 'Aucune caméra trouvée sur cet appareil.';
+  if (n === 'Absente') t = 'Ce navigateur ne donne pas accès à la caméra. Ouvre l\'app dans Chrome ou Safari.';
+  camVoir(['camEssayer'], 'Caméra indisponible', t + ' Tu peux aussi annuler et importer une photo ou un PDF.');
+}
+async function ouvrirCamera() {
+  erreur(); arreterCamera();
+  var essai = camEssai, tailles = [{ width: { ideal: 3840 }, height: { ideal: 2160 } }, { width: { ideal: 1920 }, height: { ideal: 1080 } }, {}], s, panne;
+  ecran('camera');
+  camVoir([], 'Ouverture de la caméra', 'Si le téléphone le demande, autorise la caméra.');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camPanne({ name: 'Absente' });
+  for (var i = 0; i < tailles.length && !s; i++) {
+    try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign({ facingMode: { ideal: 'environment' } }, tailles[i]) }); }
+    catch (e) { panne = e; if (/NotAllowed|Security|NotFound/.test(e.name)) break; }
+    if (essai !== camEssai) { if (s) s.getTracks().forEach(function (t) { t.stop(); }); return; }
+  }
+  if (!s) return camPanne(panne);
+  flux = s;
+  var v = $('camVideo'), piste = s.getVideoTracks()[0];
+  piste.onended = function () { if (flux === s) camPanne(); };
+  try { if (piste.getCapabilities && (piste.getCapabilities().focusMode || []).indexOf('continuous') >= 0) piste.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function () {}); } catch (e) { /* mise au point du téléphone */ }
+  var image = new Promise(function (ok, ko) { v.onloadeddata = ok; setTimeout(function () { ko(new Error('muette')); }, 10000); });
+  v.srcObject = s; v.play().catch(function () {});
+  try { await image; } catch (e) { if (essai === camEssai) camPanne(); return; }
+  if (essai === camEssai) camVoir(['camVideo', 'camPrendre'], 'Cadre le document', 'Tout le document doit être visible et net.');
+}
+function prendrePhoto() {
+  var v = $('camVideo');
+  if (!v.videoWidth) return camPanne();
+  var garde = jpeg(v, v.videoWidth, v.videoHeight, 2400), petit = jpeg(v, v.videoWidth, v.videoHeight, 1600);
+  arreterCamera();
+  camPhoto = { type: 'image/jpeg', contenu: garde.split(',')[1], images: [petit.split(',')[1]], texte: '', apercu: petit };
+  $('camImage').src = garde;
+  camVoir(['camImage', 'camUtiliser', 'camReprendre'], 'La photo est nette ?', 'Le montant et la date doivent être lisibles.');
+}
+// Quand on quitte l'app, on libère la caméra.
+document.addEventListener('visibilitychange', function () {
+  if ($('camera').hidden || !flux) return;
+  if (document.hidden) { arreterCamera(); camVoir(['camEssayer'], 'Caméra en pause', 'Touche Réessayer pour la relancer.'); }
+});
+
 function chargerPdfjs() {
   if (window.pdfjsLib) return Promise.resolve();
   return new Promise(function (ok, ko) {
@@ -573,14 +703,18 @@ async function choisir(ev) {
         doc.images = r.images.map(function (i) { return i.split(',')[1]; }); doc.texte = r.texte; doc.apercu = r.images[0];
       } catch (e) { doc.probleme = 'Ce PDF ne peut pas être lu automatiquement. Remplis les champs à la main.'; }
     } else doc = await preparerImage(f);
-    doc.reference = reference();
-    $('apercu').hidden = !doc.apercu; if (doc.apercu) $('apercu').src = doc.apercu;
-    $('nomPdf').hidden = !doc.nom; $('nomPdf').textContent = doc.nom || '';
-    document.querySelectorAll('#choix input[type=radio]').forEach(function (x) { x.checked = false; });
-    ['evenement', 'nvNom', 'nvDate'].forEach(function (id) { $(id).value = ''; });
-    $('nouveau').hidden = true;
-    ecran('choix');
-  } catch (e) { ecran('accueil'); erreur(e); }
+    nouveauDoc();
+  } catch (e) { ecran('source'); erreur(e); }
+}
+function nouveauDoc() {
+  doc.reference = reference();
+  $('apercu').hidden = !doc.apercu; if (doc.apercu) $('apercu').src = doc.apercu;
+  $('nomPdf').hidden = !doc.nom; $('nomPdf').textContent = doc.nom || '';
+  document.querySelectorAll('#choix input[type=radio]').forEach(function (x) { x.checked = x.value === prevu.sens || x.value === prevu.nature; });
+  $('choixTitre').textContent = prevu.sens && prevu.nature ? 'Pour quel événement ?' : 'C\'est quoi ?';
+  ['evenement', 'nvNom', 'nvDate'].forEach(function (id) { $(id).value = ''; });
+  $('nouveau').hidden = true;
+  ecran('choix');
 }
 
 // ----- Lecture et vérification -----
@@ -711,7 +845,25 @@ function payer() {
 $('formCode').onsubmit = entrer; $('formCodes').onsubmit = choisirCodes; $('formGroq').onsubmit = garderCle;
 $('ouvrirGroq').onclick = function () { erreur(); ecran('groq'); };
 $('groqPlusTard').onclick = function () { erreur(); sansGroq = true; ecran('accueil'); };
-$('photo').onchange = choisir; $('fichier').onchange = choisir;
+$('fichier').onchange = choisir;
+$('photo').onclick = $('camReprendre').onclick = $('camEssayer').onclick = ouvrirCamera;
+$('camPrendre').onclick = prendrePhoto;
+$('camUtiliser').onclick = function () { doc = camPhoto; nouveauDoc(); };
+$('camAnnuler').onclick = function () { ecran('source'); };
+$('tFacture').onclick = function () { ajouter('Facture reçue', 'Une facture que l\'asso doit payer ou a payée.', 'Dépense', 'Facture'); };
+$('tTicket').onclick = function () { ajouter('Ticket, frais', 'Un achat déjà payé, par l\'asso, Julien ou Lou.', 'Dépense', 'Ticket'); };
+$('tDevis').onclick = function () { ajouter('Devis', 'Reçu d\'un prestataire ou envoyé à un client.', '', 'Devis'); };
+$('tRecette').onclick = function () { ajouter('Recette', 'Une facture envoyée à un client, ou de l\'argent reçu.', 'Recette', ''); };
+$('tAvance').onclick = function () { choisirMembre('L\'asso avance de l\'argent à qui ?', donnees.comptes, ouvrirAvance); };
+$('tRembourser').onclick = function () { choisirMembre('Quel compte solder ?', donnees.comptes.filter(function (c) { return c.solde; }), ouvrirSolde); };
+$('tAttente').onclick = function () { erreur(); ecran('suiviAttente'); };
+$('tSuiviDevis').onclick = function () { erreur(); ecran('suiviDevis'); };
+document.querySelectorAll('[data-retour]').forEach(function (b) { b.onclick = function () { erreur(); ecran('accueil'); }; });
+// La touche Retour d'Android revient à l'accueil au lieu de fermer l'app.
+window.addEventListener('popstate', function () {
+  if (!PROFONDS.test(ouvert)) return;
+  erreur(); lecture++; doc = null; if (ouvert === 'fini') charger(); else ecran('accueil');
+});
 $('evenement').onchange = function () { $('nouveau').hidden = $('evenement').value !== NOUVEAU; };
 $('lire').onclick = lire; $('enregistrer').onclick = enregistrer; $('pOk').onclick = payer;
 $('retour').onclick = function () { erreur(); ecran('choix'); };
