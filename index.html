@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2B2D2F">
+<meta name="apple-mobile-web-app-title" content="Compta Liquide">
+<title>Compta Liquide</title>
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icone-512.png">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#2B2D2F;color:#F2F2EE;font:17px/1.45 Arial,sans-serif}
+main{max-width:480px;margin:0 auto;padding:40px 20px}
+img{display:block;width:96px;height:96px;border-radius:22px;margin:0 0 20px}
+h1{font-size:26px;margin:0 0 16px}label{display:block;margin:0 0 6px}
+input,button{width:100%;min-height:52px;padding:10px 12px;border-radius:10px;font:inherit}
+input{border:2px solid #85898D;background:#36393C;color:#F2F2EE;margin:0 0 14px}
+button{border:0;background:#C6F432;color:#1C2E0C;font-weight:700}
+#erreur{color:#FFB4A2}li{margin:0 0 10px}
+</style>
+</head>
+<body><main>
+<img src="icone-192.png" alt="">
+<h1>Compta Liquide</h1>
+<form id="lien"><label for="url">Colle ici le lien de l'app, une seule fois</label>
+<input id="url" type="url" autocomplete="off"><p id="erreur" role="alert" hidden>Ce n'est pas le lien de l'app : il commence par https://script.google.com/macros/s/ et finit par /exec.</p>
+<button>Continuer</button></form>
+<div id="ajout" hidden><p>Ajoute maintenant cette page à ton écran d'accueil :</p>
+<ul><li><b>iPhone, dans Safari :</b> Partager, puis « Sur l'écran d'accueil ».</li>
+<li><b>Android, dans Chrome :</b> menu ⋮, puis « Ajouter à l'écran d'accueil ».</li></ul>
+<p>L'icône ouvrira directement l'app.</p></div>
+</main><script>
+// Le lien reste dans l'adresse après le #, qui n'est jamais envoyé au serveur.
+var id=/^#([\w-]{20,200})$/.exec(location.hash);
+if(id)location.replace('https://script.google.com/macros/s/'+id[1]+'/exec');
+document.getElementById('lien').onsubmit=function(e){
+  e.preventDefault();
+  var m=/^https:\/\/script\.google\.com\/macros\/s\/([\w-]{20,200})\/exec$/.exec(document.getElementById('url').value.trim());
+  document.getElementById('erreur').hidden=!!m;
+  if(!m)return;
+  history.replaceState(null,'','#'+m[1]);
+  document.getElementById('lien').hidden=true;document.getElementById('ajout').hidden=false;
+};
+</script></body></html>
