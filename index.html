@@ -40,7 +40,7 @@ legend,label.champ{display:block;font-weight:500;margin:0 0 6px;padding:0}
 .choix input:checked+span{background:var(--vert);border-color:var(--vert);color:var(--nuit);font-weight:700}
 .choix input:focus-visible+span{outline:3px solid var(--clair);outline-offset:2px}
 .ligne{margin:0 0 18px}
-input[type=text],input[type=password],input[type=date],select,textarea{width:100%;min-width:0;min-height:50px;padding:10px 12px;border:2px solid var(--trait);border-radius:10px;background:var(--bloc);color:var(--clair);font:400 17px/1.3 'Space Grotesk',Arial,sans-serif;color-scheme:dark;-webkit-appearance:none;appearance:none}
+input[type=text],input[type=password],input[type=email],input[type=date],select,textarea{width:100%;min-width:0;min-height:50px;padding:10px 12px;border:2px solid var(--trait);border-radius:10px;background:var(--bloc);color:var(--clair);font:400 17px/1.3 'Space Grotesk',Arial,sans-serif;color-scheme:dark;-webkit-appearance:none;appearance:none}
 select{-webkit-appearance:auto;appearance:auto}
 .vide{border-color:var(--alerte)!important}
 .cache{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
@@ -50,6 +50,15 @@ select{-webkit-appearance:auto;appearance:auto}
 .facture button{margin:10px 0 0;min-height:46px}
 .facture strong{overflow-wrap:anywhere}
 a{color:var(--vert)}
+.retard{color:var(--alerte);font-weight:700}
+.solde{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left}
+.solde strong{font-size:22px;white-space:nowrap}
+.du{color:var(--vert)}.doit{color:var(--alerte)}
+.mouvement{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--trait)}
+.mouvement b{white-space:nowrap}
+#compteSolde{font-size:26px;font-weight:700;margin:0 0 16px}
+.deux{display:flex;gap:8px}
+textarea{min-height:230px;resize:vertical}
 .compteur{color:var(--vert);font-weight:700}
 </style>
 </head>
@@ -63,12 +72,11 @@ a{color:var(--vert)}
 <p id="attente" role="status">Chargement…</p>
 
 <section id="codes" hidden>
-<h1>Choisissez vos codes</h1>
-<p class="doux">6 chiffres chacun. L'app les demandera à chaque ouverture. Cet écran ne s'affiche qu'une fois.</p>
+<h1>Invente un code</h1>
+<p class="doux">6 chiffres, le même pour Julien et Lou. L'app le demandera à chaque ouverture. Cet écran ne s'affiche qu'une fois.</p>
 <form id="formCodes">
-<div class="ligne"><label class="champ" for="codeJulien">Code de Julien</label><input id="codeJulien" type="text" inputmode="numeric" autocomplete="off" maxlength="6"></div>
-<div class="ligne"><label class="champ" for="codeLou">Code de Lou</label><input id="codeLou" type="text" inputmode="numeric" autocomplete="off" maxlength="6"></div>
-<button class="plein" type="submit">Valider les codes</button>
+<div class="ligne"><label class="champ" for="nouveauCode">Code commun</label><input id="nouveauCode" type="text" inputmode="numeric" autocomplete="off" maxlength="6"></div>
+<button class="plein" type="submit">Valider le code</button>
 </form>
 </section>
 
@@ -95,13 +103,9 @@ a{color:var(--vert)}
 <section id="echec" hidden><button class="plein" id="reessayer">Réessayer</button></section>
 
 <section id="connexion" hidden>
-<h1>Qui es-tu ?</h1>
+<h1>Entrer</h1>
 <form id="formCode">
-<fieldset><legend>Prénom</legend><div class="choix">
-<label><input type="radio" name="qui" value="Julien"><span>Julien</span></label>
-<label><input type="radio" name="qui" value="Lou"><span>Lou</span></label>
-</div></fieldset>
-<div class="ligne"><label class="champ" for="code">Ton code à 6 chiffres</label><input id="code" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6"></div>
+<div class="ligne"><label class="champ" for="code">Code à 6 chiffres</label><input id="code" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6"></div>
 <button class="plein" type="submit">Entrer</button>
 </form>
 </section>
@@ -110,7 +114,10 @@ a{color:var(--vert)}
 <h1>Ajouter un document</h1>
 <label class="bouton plein">Prendre une photo<input class="cache" id="photo" type="file" accept="image/*" capture="environment"></label>
 <label class="bouton">Importer une photo ou un PDF<input class="cache" id="fichier" type="file" accept="image/*,application/pdf"></label>
+<div id="comptes"></div>
 <div id="enAttente"></div>
+<div id="devis"></div>
+<button class="lien" id="ouvrirAlertes">Alertes par mail</button>
 <button class="lien" id="ouvrirGroq">Changer la clé Groq</button>
 </section>
 
@@ -145,16 +152,17 @@ a{color:var(--vert)}
 <div class="ligne"><label class="champ" for="numero">Numéro</label><input id="numero" type="text" autocomplete="off" maxlength="120"></div>
 <div class="ligne" data-si="ligne"><label class="champ" for="type">Type</label><select id="type"></select></div>
 <div class="ligne" data-si="dateEv"><label class="champ" for="dateEvenement">Date de l'événement</label><input id="dateEvenement" type="date"></div>
-<div class="ligne" data-si="membre"><label class="champ" for="membre">Membre (facultatif)</label><select id="membre"></select></div>
+<fieldset data-si="payeur"><legend>Qui a payé ?</legend><div class="choix" id="payeurs"></div></fieldset>
 <div class="ligne" data-si="devis"><label class="champ" for="statut">Statut du devis</label><select id="statut"><option>En attente</option><option>Accepté</option><option>Refusé</option></select></div>
 <fieldset data-si="facture"><legend>Facture déjà payée ?</legend><div class="choix">
 <label><input type="radio" name="paye" value="oui"><span>Oui</span></label>
 <label><input type="radio" name="paye" value="non"><span>Pas encore</span></label>
 </div></fieldset>
+<div class="ligne" data-si="echeance"><label class="champ" for="echeance">Échéance (facultatif)</label><input id="echeance" type="date"></div>
 <div class="ligne" data-si="datePaiement"><label class="champ" for="datePaiement">Date du paiement</label><input id="datePaiement" type="date"></div>
 <div class="ligne" data-si="mode"><label class="champ" for="mode">Mode de paiement</label><select id="mode"></select></div>
-<div class="ligne" data-si="avance"><label class="champ" for="avance">N° d'avance</label><select id="avance"></select></div>
 <div class="ligne"><label class="champ" for="commentaire">Commentaire (facultatif)</label><input id="commentaire" type="text" autocomplete="off" maxlength="300"></div>
+<div id="doublon" class="facture" role="alert" hidden><strong>Ce document semble déjà enregistré</strong><div id="doublonTexte" class="doux"></div><button type="button" id="doublonOk">Enregistrer quand même</button></div>
 <button class="plein" id="enregistrer">Enregistrer</button>
 <button class="lien" id="retour">Retour</button>
 </section>
@@ -163,9 +171,56 @@ a{color:var(--vert)}
 <h1>Facture payée</h1>
 <p id="payerResume"></p>
 <div class="ligne"><label class="champ" for="pDate">Date du paiement</label><input id="pDate" type="date"></div>
-<div class="ligne"><label class="champ" for="pMode">Mode de paiement</label><select id="pMode"></select></div>
-<div class="ligne" id="pAvanceBloc" hidden><label class="champ" for="pAvance">N° d'avance</label><select id="pAvance"></select></div>
+<fieldset id="pPayeurBloc"><legend>Qui a payé ?</legend><div class="choix" id="pPayeurs"></div></fieldset>
+<div class="ligne" id="pModeBloc"><label class="champ" for="pMode">Mode de paiement</label><select id="pMode"></select></div>
 <button class="plein" id="pOk">Ajouter au tableau</button>
+<button class="lien" data-accueil>Annuler</button>
+</section>
+
+<section id="relancer" hidden>
+<h1>Préparer une relance</h1>
+<p id="relResume"></p>
+<p class="doux">L'app crée un brouillon dans le Gmail de Lou. Rien n'est envoyé au client tant que vous ne l'envoyez pas.</p>
+<div class="ligne"><label class="champ" for="relMail">Mail du client</label><input id="relMail" type="email" autocomplete="off" maxlength="200"></div>
+<div class="ligne"><label class="champ" for="relObjet">Objet</label><input id="relObjet" type="text" autocomplete="off" maxlength="200"></div>
+<div class="ligne"><label class="champ" for="relTexte">Message</label><textarea id="relTexte" maxlength="5000"></textarea></div>
+<button class="plein" id="relOk">Créer le brouillon</button>
+<button class="lien" data-accueil>Annuler</button>
+</section>
+
+<section id="compte" hidden>
+<h1 id="compteNom"></h1>
+<p id="compteSolde"></p>
+<button class="plein" id="compteSolder"></button>
+<button id="compteAvance">L'asso lui avance de l'argent</button>
+<h2>Mouvements</h2>
+<div id="mouvements"></div>
+<button class="lien" data-accueil>Retour à l'accueil</button>
+</section>
+
+<section id="avanceNouvelle" hidden>
+<h1 id="avTitre"></h1>
+<p class="doux">Argent versé par l'asso avant des achats. Le solde baissera à chaque dépense enregistrée.</p>
+<div class="ligne"><label class="champ" for="avVerse">Montant versé (€)</label><input id="avVerse" type="text" inputmode="decimal" autocomplete="off"></div>
+<div class="ligne"><label class="champ" for="avDate">Date</label><input id="avDate" type="date"></div>
+<div class="ligne"><label class="champ" for="avObjet">Pour quoi</label><input id="avObjet" type="text" autocomplete="off" maxlength="120"></div>
+<button class="plein" id="avOk">Enregistrer</button>
+<button class="lien" data-accueil>Annuler</button>
+</section>
+
+<section id="solder" hidden>
+<h1 id="soTitre"></h1>
+<p id="soResume"></p>
+<div class="ligne"><label class="champ" for="soMontant">Montant (€)</label><input id="soMontant" type="text" inputmode="decimal" autocomplete="off"></div>
+<button class="plein" id="soOk">Enregistrer</button>
+<button class="lien" data-accueil>Annuler</button>
+</section>
+
+<section id="alertes" hidden>
+<h1>Alertes par mail</h1>
+<p>Lou reçoit un mail quand une facture arrive à échéance ou est en retard, et quand un devis reste sans réponse.</p>
+<div class="ligne"><label class="champ" for="mailJulien">Mail de Julien, pour les recevoir aussi</label><input id="mailJulien" type="email" autocomplete="email" maxlength="200"></div>
+<button class="plein" id="mailOk">Enregistrer</button>
 <button class="lien" data-accueil>Annuler</button>
 </section>
 
@@ -173,15 +228,15 @@ a{color:var(--vert)}
 <h1 id="finiTitre"></h1>
 <p id="finiTexte"></p>
 <p id="finiLien"></p>
-<button class="plein" data-accueil>Ajouter un autre document</button>
+<button class="plein" data-accueil>Retour à l'accueil</button>
 </section>
 </main>
 <script>
 (function () {
 'use strict';
-var FRAIS = 'Frais généraux', NOUVEAU = '__nouveau__';
+var ASSO = 'asso', AVANCE = 'Avance de frais', FRAIS = 'Frais généraux', NOUVEAU = '__nouveau__';
 var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-var sansGroq = false, jeton = '', suite = '', donnees, doc = null, facture = null, lecture = 0;
+var sansGroq = false, jeton = '', suite = '', donnees, doc = null, facture = null, relance = null, solde = null, compte = null, lecture = 0;
 function $(id) { return document.getElementById(id); }
 function radio(nom) { var r = document.querySelector('input[name=' + nom + ']:checked'); return r ? r.value : ''; }
 function serveur(nom) {
@@ -209,7 +264,7 @@ function demarrer() {
   if (!script) return ecran('lienApp');
   if (!location.hash) history.replaceState(null, '', '#' + script);
   ecran('', 'Chargement…');
-  appel('etat', []).then(function (e) { ecran(e.codes ? 'connexion' : 'codes'); }).catch(function (e) { ecran('echec'); erreur(e); });
+  appel('etat', []).then(function (e) { ecran(e.code ? 'connexion' : 'codes'); }).catch(function (e) { ecran('echec'); erreur(e); });
 }
 function erreur(e) {
   var m = $('message');
@@ -249,9 +304,9 @@ function nombre(s) {
 
 function choisirCodes(ev) {
   ev.preventDefault(); erreur();
-  var c = { Julien: $('codeJulien').value, Lou: $('codeLou').value };
+  var c = $('nouveauCode').value;
   ecran('', 'Enregistrement…');
-  appel('choisirCodes', [c]).then(function () { $('formCodes').reset(); ecran('connexion'); })
+  appel('choisirCode', [c]).then(function () { $('formCodes').reset(); ecran('connexion'); })
     .catch(function (e) { ecran('codes'); erreur(e); });
 }
 function garderCle(ev) {
@@ -262,10 +317,9 @@ function garderCle(ev) {
 }
 function entrer(ev) {
   ev.preventDefault(); erreur();
-  if (!radio('qui')) return erreur('Choisis ton prénom.');
   if (!$('code').value) return erreur('Entre ton code.');
   ecran('', 'Vérification…');
-  appel('connexion', [radio('qui'), $('code').value]).then(function (j) {
+  appel('connexion', [$('code').value]).then(function (j) {
     jeton = j; $('code').value = '';
     var vers = suite; suite = '';
     if (vers) ecran(vers); else charger();
@@ -279,10 +333,8 @@ function charger() {
     donnees = d;
     var ev = d.listes.evenements.filter(function (e) { return e !== FRAIS; });
     remplir($('evenement'), [FRAIS].concat(ev, [{ nom: '+ Nouvel événement', valeur: NOUVEAU }]), 'Choisir…');
-    remplir($('membre'), d.listes.membres, 'Aucun');
-    remplir($('mode'), d.listes.modes, 'Choisir…');
-    remplir($('pMode'), d.listes.modes, 'Choisir…');
-    afficherAttente();
+    payeurs($('payeurs'), 'payeur', adapter); payeurs($('pPayeurs'), 'pPayeur', modePaiement);
+    afficherComptes(); afficherAttente(); afficherDevis();
     $('ouvrirGroq').textContent = d.cleGroq ? 'Changer la clé Groq' : 'Ajouter la clé Groq';
     ecran(d.cleGroq || sansGroq ? 'accueil' : 'groq');
   }).catch(function (e) { ecran('', 'L\'app n\'a pas pu charger les tableaux.'); erreur(e); });
@@ -298,10 +350,138 @@ function afficherAttente() {
     var t = document.createElement('strong'); t.textContent = f.tiers + ', ' + euros(f.montant);
     var i = document.createElement('div'); i.className = 'doux';
     i.textContent = f.sens + (f.numero ? ' n° ' + f.numero : '') + ' du ' + francais(f.date) + ', ' + f.evenement;
-    var k = document.createElement('button'); k.type = 'button'; k.textContent = 'Marquer comme payée';
-    k.onclick = function () { ouvrirPaiement(f); };
-    b.append(t, i, k); z.appendChild(b);
+    b.append(t, i);
+    var retard = f.echeance ? jours(f.echeance, donnees.aujourdhui) : 0;
+    if (f.echeance) {
+      var e = document.createElement('div'); e.className = retard > 0 ? 'retard' : '';
+      e.textContent = retard > 0 ? 'En retard de ' + retard + (retard > 1 ? ' jours' : ' jour') : 'Échéance le ' + francais(f.echeance);
+      b.append(e);
+    }
+    noterRelance(b, f);
+    b.append(bouton('Marquer comme payée', function () { ouvrirPaiement(f); }));
+    if (f.sens === 'Recette' && (retard > 0 || !f.echeance)) b.append(bouton('Préparer une relance', function () { ouvrirRelance('Facture', f); }));
+    z.appendChild(b);
   });
+}
+function bouton(texte, action) {
+  var k = document.createElement('button'); k.type = 'button'; k.textContent = texte; k.onclick = action; return k;
+}
+function jours(de, a) { return Math.round((Date.parse(a) - Date.parse(de)) / 86400000); }
+function noterRelance(b, x) {
+  if (!x.relance) return;
+  var r = document.createElement('div'); r.className = 'doux';
+  r.textContent = x.relance.nombre + (x.relance.nombre > 1 ? ' relances préparées, la dernière le ' : ' relance préparée le ') + francais(x.relance.date);
+  b.append(r);
+}
+function afficherDevis() {
+  var z = $('devis'); z.textContent = '';
+  if (!donnees.devis.length) return;
+  var h = document.createElement('h2'); h.className = 'compteur';
+  h.textContent = donnees.devis.length === 1 ? '1 devis envoyé, sans réponse' : donnees.devis.length + ' devis envoyés, sans réponse';
+  z.appendChild(h);
+  donnees.devis.forEach(function (x) {
+    var b = document.createElement('div'), t = document.createElement('strong'), i = document.createElement('div'), d = document.createElement('div');
+    var age = x.date ? jours(x.date, donnees.aujourdhui) : 0;
+    b.className = 'facture'; t.textContent = x.tiers + ', ' + euros(x.montant); i.className = 'doux';
+    i.textContent = 'Devis' + (x.numero ? ' n° ' + x.numero : '') + ' du ' + francais(x.date) + ', ' + x.evenement;
+    b.append(t, i); noterRelance(b, x);
+    d.className = 'deux';
+    d.append(bouton('Accepté', function () { repondre(x, 'Accepté'); }), bouton('Refusé', function () { repondre(x, 'Refusé'); }));
+    b.append(d);
+    if (age >= donnees.delaiDevis) b.append(bouton('Préparer une relance', function () { ouvrirRelance('Devis', x); }));
+    z.appendChild(b);
+  });
+}
+/** Positif : le membre a de l'argent de l'asso. Négatif : l'asso lui en doit. */
+function phraseSolde(c) {
+  return c.solde > 0 ? c.membre + ' doit à l\'asso' : c.solde < 0 ? 'L\'asso doit à ' + c.membre : c.membre + ' est à jour';
+}
+function afficherComptes() {
+  var z = $('comptes'); z.textContent = '';
+  var h = document.createElement('h2'); h.className = 'compteur'; h.textContent = 'Qui doit quoi'; z.appendChild(h);
+  donnees.comptes.forEach(function (c) {
+    var b = bouton('', function () { ouvrirCompte(c); }), t = document.createElement('span'), m = document.createElement('strong');
+    b.className = 'solde'; t.textContent = phraseSolde(c); m.textContent = euros(Math.abs(c.solde));
+    m.className = c.solde > 0 ? 'doit' : c.solde < 0 ? 'du' : ''; b.append(t, m); z.appendChild(b);
+  });
+}
+function ouvrirCompte(c) {
+  erreur(); compte = c;
+  $('compteNom').textContent = 'Compte de ' + c.membre;
+  $('compteSolde').textContent = phraseSolde(c) + (c.solde ? ' ' + euros(Math.abs(c.solde)) : '');
+  $('compteSolde').className = c.solde > 0 ? 'doit' : c.solde < 0 ? 'du' : '';
+  $('compteSolder').hidden = !c.solde;
+  $('compteSolder').textContent = c.solde > 0 ? c.membre + ' rend de l\'argent' : 'L\'asso rembourse ' + c.membre;
+  $('compteAvance').textContent = 'L\'asso avance de l\'argent à ' + c.membre;
+  var z = $('mouvements'); z.textContent = '';
+  if (!c.mouvements.length) z.textContent = 'Aucun mouvement.';
+  c.mouvements.slice().sort(function (a, b) { return (b.date || b.annee + '-99').localeCompare(a.date || a.annee + '-99'); }).forEach(function (m) {
+    var l = document.createElement('div'), g = document.createElement('div'), t = document.createElement('div'), d = document.createElement('div'), v = document.createElement('b');
+    l.className = 'mouvement'; t.textContent = m.texte; d.className = 'doux'; d.textContent = m.date ? francais(m.date) : 'Total ' + m.annee;
+    v.textContent = (m.montant > 0 ? '+' : '−') + euros(Math.abs(m.montant)); g.append(t, d); l.append(g, v); z.appendChild(l);
+  });
+  ecran('compte');
+}
+function repondre(x, statut) {
+  erreur(); ecran('', 'Enregistrement…');
+  serveur('repondreDevis', { operation: reference(), annee: x.annee, cle: x.reference, statut: statut })
+    .then(function () { fini('Devis ' + statut.toLowerCase(), 'Le statut est à jour dans le tableau.'); })
+    .catch(function (e) { ecran('accueil'); erreur(e); });
+}
+function ouvrirRelance(genre, x) {
+  erreur(); relance = { genre: genre, x: x, operation: reference() };
+  var doc = (genre === 'Devis' ? 'devis' : 'facture') + (x.numero ? ' n° ' + x.numero : ''), du = (x.date ? ' du ' + francais(x.date) : '') + ', d\'un montant de ' + euros(x.montant);
+  $('relResume').textContent = x.tiers + ', ' + doc + ', ' + euros(x.montant);
+  $('relMail').value = x.mail || '';
+  $('relObjet').value = genre === 'Devis' ? 'Votre avis sur notre ' + doc : 'Rappel : ' + doc;
+  $('relTexte').value = 'Bonjour,\n\n' + (genre === 'Devis'
+    ? 'Nous revenons vers vous au sujet de notre ' + doc + du + '.\n\nAvez-vous pu l\'étudier ? Nous restons disponibles pour en parler ou l\'adapter.'
+    : 'Sauf erreur de notre part, la ' + doc + du + (x.echeance ? ' et arrivée à échéance le ' + francais(x.echeance) : '') + ', n\'est pas encore réglée.\n\nPouvez-vous nous indiquer la date de paiement prévue ? Si le règlement est déjà parti, ne tenez pas compte de ce message.')
+    + '\n\nBien cordialement,\nConcombre Liquide';
+  ecran('relancer');
+}
+function creerRelance() {
+  erreur();
+  if (!$('relMail').value.trim()) return erreur('Entre le mail du client.');
+  ecran('', 'Création du brouillon…');
+  serveur('preparerRelance', {
+    operation: relance.operation, genre: relance.genre, annee: relance.x.annee, cle: relance.x.reference,
+    mail: $('relMail').value, objet: $('relObjet').value, message: $('relTexte').value
+  }).then(function () { fini('Brouillon prêt', 'Relis-le dans les brouillons du Gmail de Lou, puis envoie-le.'); })
+    .catch(function (e) { ecran('relancer'); erreur(e); });
+}
+function ouvrirAvance() {
+  erreur(); solde = { operation: reference() };
+  $('avTitre').textContent = 'L\'asso avance de l\'argent à ' + compte.membre;
+  $('avVerse').value = ''; $('avObjet').value = ''; $('avDate').value = donnees.aujourdhui; ecran('avanceNouvelle');
+}
+function creerAvance() {
+  erreur(); var m = nombre($('avVerse').value);
+  if (!(m > 0)) return erreur('Vérifie le montant versé.');
+  if (!$('avObjet').value.trim()) return erreur('Indique à quoi sert l\'argent.');
+  ecran('', 'Enregistrement…');
+  serveur('nouvelleAvance', { operation: solde.operation, membre: compte.membre, verse: m, date: $('avDate').value, objet: $('avObjet').value })
+    .then(function () { fini('Avance enregistrée', 'Le solde baissera tout seul à chaque dépense payée par ' + compte.membre + '.'); })
+    .catch(function (e) { ecran('avanceNouvelle'); erreur(e); });
+}
+function ouvrirSolde() {
+  erreur(); solde = { operation: reference() };
+  $('soTitre').textContent = compte.solde < 0 ? 'L\'asso rembourse ' + compte.membre : compte.membre + ' rend de l\'argent';
+  $('soResume').textContent = phraseSolde(compte) + ' ' + euros(Math.abs(compte.solde));
+  $('soMontant').value = Math.abs(compte.solde).toFixed(2).replace('.', ','); ecran('solder');
+}
+function solder() {
+  erreur(); var m = nombre($('soMontant').value);
+  if (!(m > 0)) return erreur('Vérifie le montant.');
+  ecran('', 'Enregistrement…');
+  serveur('solderCompte', { operation: solde.operation, membre: compte.membre, montant: m })
+    .then(function () { fini('C\'est enregistré', 'Le compte de ' + compte.membre + ' est à jour.'); })
+    .catch(function (e) { ecran('solder'); erreur(e); });
+}
+function garderMail() {
+  erreur(); ecran('', 'Enregistrement…');
+  serveur('enregistrerMailJulien', $('mailJulien').value).then(function () { fini('C\'est enregistré', 'Les prochaines alertes suivront ce réglage.'); })
+    .catch(function (e) { ecran('alertes'); erreur(e); });
 }
 
 // ----- Document -----
@@ -416,27 +596,39 @@ function montrer(r) {
   ['date', 'montant', 'tiers'].forEach(function (c) { $(c).classList.toggle('vide', !$(c).value); });
   remplir($('type'), donnees.listes[recette ? 'recette' : 'depense'], 'Choisir…');
   $('dateEvenement').value = $('evenement').value === NOUVEAU ? $('nvDate').value : donnees.datesEvenements[ev] || '';
-  $('membre').value = ''; $('mode').value = ''; $('commentaire').value = ''; $('statut').value = 'En attente';
-  $('datePaiement').value = '';
+  decocher('payeur'); $('mode').value = ''; $('commentaire').value = ''; $('statut').value = 'En attente';
+  $('datePaiement').value = ''; $('echeance').value = r.echeance || ''; $('doublon').hidden = true; doc.doublonOk = false;
   document.querySelectorAll('input[name=paye]').forEach(function (x) { x.checked = false; });
   adapter(); ecran('verif');
 }
 function adapter() {
   var n = radio('nature'), depense = radio('sens') === 'Dépense', paye = n === 'Ticket' || (n === 'Facture' && radio('paye') === 'oui');
   var visible = {
-    ligne: n !== 'Devis', dateEv: n !== 'Devis' && $('evenement').value !== FRAIS, membre: n !== 'Devis' && depense, devis: n === 'Devis',
-    facture: n === 'Facture', datePaiement: n === 'Facture' && paye, mode: paye, avance: paye && depense && $('mode').value === 'Avance de frais'
+    ligne: n !== 'Devis', dateEv: n !== 'Devis' && $('evenement').value !== FRAIS, payeur: paye && depense, devis: n === 'Devis',
+    facture: n === 'Facture', echeance: n === 'Facture' && radio('paye') === 'non', datePaiement: n === 'Facture' && paye, mode: paye && (!depense || radio('payeur') === ASSO)
   };
   document.querySelectorAll('[data-si]').forEach(function (x) { x.hidden = !visible[x.dataset.si]; });
-  listeAvances($('avance'), n === 'Facture' ? $('datePaiement').value : $('date').value);
+  listeModes($('mode'), depense);
 }
-/** Les avances sont numérotées par tableau : on ne propose que celles de l'année de la ligne. */
-function listeAvances(select, date) {
-  var garde = select.value, annee = Number((date || donnees.aujourdhui).slice(0, 4));
-  var l = donnees.avances.filter(function (a) { return a.annee === annee; });
-  remplir(select, l.map(function (a) { return { valeur: a.numero, nom: [a.numero, a.membre, a.objet].filter(Boolean).join(', ') }; }),
-    l.length ? 'Choisir…' : 'Aucune avance dans le tableau ' + annee);
+/** « Qui a payé ? » : l'association, ou un membre. Une dépense payée par un membre va sur son compte. */
+function payeurs(zone, nom, action) {
+  zone.textContent = '';
+  [ASSO].concat(donnees.comptes.map(function (c) { return c.membre; })).forEach(function (v) {
+    var l = document.createElement('label'), i = document.createElement('input'), t = document.createElement('span');
+    i.type = 'radio'; i.name = nom; i.value = v; i.onchange = action; t.textContent = v === ASSO ? 'L\'asso' : v;
+    l.append(i, t); zone.appendChild(l);
+  });
+}
+function membrePayeur(nom) { var v = radio(nom); return v === ASSO ? '' : v; }
+function decocher(nom) { document.querySelectorAll('input[name=' + nom + ']').forEach(function (x) { x.checked = false; }); }
+function listeModes(select, depense) {
+  var garde = select.value;
+  remplir(select, donnees.listes.modes.filter(function (m) { return !depense || m !== AVANCE; }), 'Choisir…');
   select.value = garde; if (select.selectedIndex < 0) select.value = '';
+}
+function modePaiement() {
+  $('pPayeurBloc').hidden = !facture || facture.sens !== 'Dépense';
+  $('pModeBloc').hidden = !$('pPayeurBloc').hidden && radio('pPayeur') !== ASSO;
 }
 function enregistrer() {
   erreur();
@@ -447,23 +639,31 @@ function enregistrer() {
   if (n !== 'Devis' && !$('type').value) return erreur('Choisis le type.');
   if (n === 'Facture' && !paye) return erreur('Indique si la facture est déjà payée.');
   if (n === 'Facture' && paye === 'oui' && !$('datePaiement').value) return erreur('Indique la date du paiement.');
-  if ((n === 'Ticket' || paye === 'oui') && n !== 'Devis' && !$('mode').value) return erreur('Choisis le mode de paiement.');
+  if (n === 'Ticket' || (n === 'Facture' && paye === 'oui')) {
+    if (radio('sens') === 'Dépense' && !radio('payeur')) return erreur('Indique qui a payé.');
+    if ((radio('sens') === 'Recette' || radio('payeur') === ASSO) && !$('mode').value) return erreur('Choisis le mode de paiement.');
+  }
   var d = {
+    doublonOk: !!doc.doublonOk, echeance: $('echeance').value,
     reference: doc.reference, sens: radio('sens'), nature: n, evenement: evenement(), date: $('date').value, montant: montant,
     tiers: $('tiers').value, numero: $('numero').value, type: $('type').value, dateEvenement: $('dateEvenement').value,
-    membre: $('membre').value, statut: $('statut').value, paye: paye === 'oui', datePaiement: $('datePaiement').value,
-    mode: $('mode').value, avance: $('avance').value, commentaire: $('commentaire').value,
+    payeur: membrePayeur('payeur'), statut: $('statut').value, paye: paye === 'oui', datePaiement: $('datePaiement').value,
+    mode: $('mode').value, commentaire: $('commentaire').value,
     fichier: { type: doc.type, contenu: doc.contenu }
   };
   ecran('', 'Enregistrement…');
   serveur('enregistrer', d).then(function (r) {
+    if (r.doublon) {
+      $('doublonTexte').textContent = r.doublon; $('doublon').hidden = false; ecran('verif');
+      return $('doublon').scrollIntoView({ block: 'center' });
+    }
     fini(r.enAttente ? 'Rangée, en attente de paiement' : 'C\'est enregistré',
       r.enAttente ? 'La ligne sera ajoutée au tableau quand tu marqueras la facture comme payée.' : 'La ligne est dans le tableau et le fichier est rangé.', r);
   }).catch(function (e) { ecran('verif'); erreur(e); });
 }
 function fini(titre, texte, r) {
   doc = null; $('finiTitre').textContent = titre; $('finiTexte').textContent = texte; $('finiLien').textContent = '';
-  if (r && r.lien) { var a = document.createElement('a'); a.href = r.lien; a.textContent = r.fichier; $('finiLien').appendChild(a); }
+  if (r && r.lien) { var a = document.createElement('a'); a.href = r.lien; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.fichier; $('finiLien').appendChild(a); }
   ecran('fini');
 }
 
@@ -471,17 +671,19 @@ function fini(titre, texte, r) {
 function ouvrirPaiement(f) {
   erreur(); facture = f; facture.operation = facture.operation || reference();
   $('payerResume').textContent = f.tiers + ', ' + euros(f.montant) + (f.numero ? ', n° ' + f.numero : '');
-  $('pDate').value = ''; $('pMode').value = ''; $('pAvanceBloc').hidden = true;
+  $('pDate').value = ''; decocher('pPayeur');
+  listeModes($('pMode'), f.sens === 'Dépense'); $('pMode').value = ''; modePaiement();
   ecran('payer');
 }
 function payer() {
   erreur();
   if (!$('pDate').value) return erreur('Indique la date du paiement.');
-  if (!$('pMode').value) return erreur('Choisis le mode de paiement.');
+  if (facture.sens === 'Dépense' && !radio('pPayeur')) return erreur('Indique qui a payé.');
+  if (!$('pModeBloc').hidden && !$('pMode').value) return erreur('Choisis le mode de paiement.');
   ecran('', 'Enregistrement…');
   serveur('marquerPayee', {
     operation: facture.operation, annee: facture.annee, reference: facture.reference,
-    datePaiement: $('pDate').value, mode: $('pMode').value, avance: $('pAvance').value
+    datePaiement: $('pDate').value, mode: $('pMode').value, payeur: facture.sens === 'Dépense' ? membrePayeur('pPayeur') : ''
   }).then(function () { fini('C\'est enregistré', 'La facture payée est dans le tableau, à la date du paiement.'); })
     .catch(function (e) { ecran('payer'); erreur(e); });
 }
@@ -495,11 +697,10 @@ $('lire').onclick = lire; $('enregistrer').onclick = enregistrer; $('pOk').oncli
 $('retour').onclick = function () { erreur(); ecran('choix'); };
 document.querySelectorAll('[data-accueil]').forEach(function (b) { b.onclick = function () { erreur(); lecture++; doc = null; charger(); }; });
 document.querySelectorAll('input[name=paye]').forEach(function (x) { x.onchange = adapter; });
-$('mode').onchange = adapter; $('date').onchange = adapter; $('datePaiement').onchange = adapter;
-$('pMode').onchange = $('pDate').onchange = function () {
-  $('pAvanceBloc').hidden = !(facture.sens === 'Dépense' && $('pMode').value === 'Avance de frais');
-  listeAvances($('pAvance'), $('pDate').value);
-};
+$('relOk').onclick = creerRelance; $('compteAvance').onclick = ouvrirAvance; $('compteSolder').onclick = ouvrirSolde; $('avOk').onclick = creerAvance; $('soOk').onclick = solder;
+$('ouvrirAlertes').onclick = function () { erreur(); $('mailJulien').value = donnees.mailJulien; ecran('alertes'); };
+$('mailOk').onclick = garderMail;
+$('doublonOk').onclick = function () { doc.doublonOk = true; $('doublon').hidden = true; enregistrer(); };
 ['date', 'montant', 'tiers'].forEach(function (c) { $(c).addEventListener('input', function () { $(c).classList.toggle('vide', !$(c).value); }); });
 document.addEventListener('input', function (e) { if (e.target.type !== 'file') erreur(); });
 $('formLien').onsubmit = function (ev) {
