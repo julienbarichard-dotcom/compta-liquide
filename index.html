@@ -81,7 +81,8 @@ textarea{min-height:230px;resize:vertical}
 dl{margin:0 0 18px}dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--trait)}
 dt{color:var(--doux)}dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}
 .danger{border-color:var(--alerte);color:var(--alerte)}
-.petit{font-size:15px}#camDetail{white-space:pre-line;overflow-wrap:anywhere;user-select:text}
+.case{display:flex;align-items:center;gap:12px;min-height:44px;margin:0 0 18px;color:var(--doux)}.case[hidden]{display:none}.case input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--vert)}
+.petit{font-size:15px}.element small{display:block}#comptes{margin:0 0 10px}.chiffres+.plein{margin-top:14px}#accueil h2:first-of-type{margin-top:0}#camDetail{white-space:pre-line;overflow-wrap:anywhere;user-select:text}
 .pas{display:flex;align-items:center;gap:10px;margin:0 0 18px}.pas strong{flex:1;text-align:center;font-size:19px}.pas button{width:54px;margin:0;padding:0;font-size:28px}
 .heros{padding:18px 16px;margin:0 0 10px;border-radius:10px;background:var(--bloc)}.heros span,.heros small,.chiffre span,.chiffre small{display:block;color:var(--doux)}.heros strong{display:block;font-size:38px;line-height:1.2}
 .chiffres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.chiffre{padding:12px 14px;border-radius:10px;background:var(--bloc)}.chiffre strong{display:block;font-size:21px;overflow-wrap:anywhere}.chiffre small,.heros small{font-size:15px}
@@ -148,23 +149,35 @@ i.r{background:var(--vert)}i.d{background:var(--trait)}
 </section>
 
 <section id="accueil" hidden>
-<h1>Ajouter</h1>
+<h1 class="cache">Accueil</h1>
+<h2>Sorties</h2>
 <div class="grille">
-<button type="button" class="tuile" id="tFacture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg><span>Facture reçue</span></button>
+<button type="button" class="tuile" id="tFacture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg><span>Facture à payer</span></button>
 <button type="button" class="tuile" id="tTicket"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6L6 21z"/><path d="M9 8h6M9 12h6"/></svg><span>Ticket, frais</span></button>
-<button type="button" class="tuile" id="tDevis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10v7M5 3v18h6"/><path d="M8 8h4M8 12h3M13 21l.8-3.2L19 12.5l2.5 2.5-5.3 5.2z"/></svg><span>Devis</span></button>
-<button type="button" class="tuile" id="tRecette"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 14v6h16v-6"/></svg><span>Recette</span></button>
+<button type="button" class="tuile" id="tDevisRecu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10v7M5 3v18h6"/><path d="M8 8h4M8 12h3M13 21l.8-3.2L19 12.5l2.5 2.5-5.3 5.2z"/></svg><span>Devis reçu</span></button>
+</div>
+<h2>Entrées</h2>
+<div class="grille">
+<button type="button" class="tuile" id="tEnvoyee"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg><span>Facture envoyée</span></button>
+<button type="button" class="tuile" id="tRecette"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 14v6h16v-6"/></svg><span>Argent reçu sans facture</span></button>
+<button type="button" class="tuile" id="tDevisEnvoye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10v7M5 3v18h6"/><path d="M8 8h4M8 12h3M13 21l.8-3.2L19 12.5l2.5 2.5-5.3 5.2z"/></svg><span>Devis envoyé</span></button>
+</div>
+<h2>Entre l'asso et nous</h2>
+<div id="comptes"></div>
+<div class="grille">
 <button type="button" class="tuile" id="tAvance"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v0M18 15v0"/></svg><span>Avance</span></button>
 <button type="button" class="tuile" id="tRembourser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg><span>Rembour&shy;sement</span></button>
 </div>
-<h2>Qui doit quoi</h2>
-<div id="comptes"></div>
-<h2>Suivre et régler</h2>
+<h2>Suivre</h2>
 <div class="grille">
+<button type="button" class="tuile" id="tProjets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2.5h10V19H3z"/><path d="M3 11h18"/></svg><span>Projets</span></button>
+<button type="button" class="tuile" id="tAttente"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Factures à régler</span><b class="nombre" id="nAttente" hidden></b></button>
+<button type="button" class="tuile" id="tSuiviDevis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M8 9h8M8 12.5h5"/></svg><span>Devis sans réponse</span><b class="nombre" id="nDevis" hidden></b></button>
 <button type="button" class="tuile" id="tHistorique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11"/></svg><span>Historique</span></button>
 <button type="button" class="tuile" id="tStats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></svg><span>Statistiques</span></button>
-<button type="button" class="tuile" id="tAttente"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Factures en attente</span><b class="nombre" id="nAttente" hidden></b></button>
-<button type="button" class="tuile" id="tSuiviDevis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M8 9h8M8 12.5h5"/></svg><span>Devis sans réponse</span><b class="nombre" id="nDevis" hidden></b></button>
+</div>
+<h2>Réglages</h2>
+<div class="grille">
 <button type="button" class="tuile" id="ouvrirAlertes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg><span>Alertes par mail</span></button>
 <button type="button" class="tuile" id="ouvrirGroq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg><span>Clé Groq</span></button>
 </div>
@@ -188,7 +201,7 @@ i.r{background:var(--vert)}i.d{background:var(--trait)}
 <section id="historique" hidden>
 <h1>Historique</h1>
 <div class="ligne"><label class="champ" for="hCherche">Rechercher</label><input id="hCherche" type="text" autocomplete="off" placeholder="Nom, montant, numéro, événement"></div>
-<div class="deux ligne"><select id="hAnnee" aria-label="Année"></select><select id="hGenre" aria-label="Type de ligne"><option value="">Tout</option><option value="Dépense">Dépenses</option><option value="Recette">Recettes</option><option>Devis</option><option value="En attente">En attente</option><option value="Avance">Avances</option></select></div>
+<div class="deux ligne"><select id="hAnnee" aria-label="Année"></select><select id="hGenre" aria-label="Type de ligne"><option value="">Tout</option><option value="Dépense">Sorties</option><option value="Recette">Entrées</option><option>Devis</option><option value="En attente">En attente</option><option value="Avance">Avances</option></select></div>
 <p id="hNombre" class="doux" role="status"></p>
 <div id="hListe"></div>
 <button id="hPlus" hidden>Afficher plus</button>
@@ -199,7 +212,8 @@ i.r{background:var(--vert)}i.d{background:var(--trait)}
 <h1 id="ficheTitre"></h1>
 <dl id="ficheChamps"></dl>
 <p id="ficheLien"></p>
-<button class="plein" id="ficheCorriger">Corriger</button>
+<button class="plein" id="ficheRegler" hidden>Réglée</button>
+<button id="ficheCorriger">Corriger</button>
 <button class="danger" id="ficheSupprimer">Supprimer</button>
 <button class="lien" id="ficheRetour">Retour</button>
 </section>
@@ -207,8 +221,8 @@ i.r{background:var(--vert)}i.d{background:var(--trait)}
 <section id="corriger" hidden>
 <h1>Corriger la ligne</h1>
 <fieldset data-co="sens"><legend>Sens</legend><div class="choix">
-<label><input type="radio" name="cSens" value="Dépense"><span>Dépense</span></label>
-<label><input type="radio" name="cSens" value="Recette"><span>Recette</span></label>
+<label><input type="radio" name="cSens" value="Dépense"><span>Sortie</span></label>
+<label><input type="radio" name="cSens" value="Recette"><span>Entrée</span></label>
 </div></fieldset>
 <div class="ligne"><label class="champ" for="cDate" id="cDateNom"></label><input id="cDate" type="date"></div>
 <div class="ligne"><label class="champ" for="cMontant" id="cMontantNom"></label><input id="cMontant" type="text" inputmode="decimal" autocomplete="off"></div>
@@ -237,6 +251,21 @@ i.r{background:var(--vert)}i.d{background:var(--trait)}
 <button class="lien" data-fiche>Annuler</button>
 </section>
 
+<section id="projets" hidden>
+<h1>Projets</h1>
+<p class="doux petit">Une pochette par événement, avec tout ce qui le concerne. Les frais généraux ont la leur.</p>
+<div id="pListe"></div>
+<button class="lien" data-retour>Retour à l'accueil</button>
+</section>
+
+<section id="projetAjouter" hidden>
+<h1>Ajouter au projet</h1>
+<p id="paNom" class="doux"></p>
+<h2>Sorties</h2><div class="grille" id="paSorties"></div>
+<h2>Entrées</h2><div class="grille" id="paEntrees"></div>
+<button class="lien" id="paRetour">Retour à la pochette</button>
+</section>
+
 <section id="stats" hidden>
 <h1>Statistiques</h1>
 <fieldset><legend class="cache">Période</legend><div class="choix">
@@ -253,7 +282,7 @@ i.r{background:var(--vert)}i.d{background:var(--trait)}
 <section id="statEvenement" hidden>
 <h1 id="eTitre"></h1>
 <div id="eCorps"></div>
-<button class="lien" id="eRetour">Retour aux statistiques</button>
+<button class="lien" id="eRetour">Retour</button>
 </section>
 
 <section id="suiviAttente" hidden>
@@ -284,15 +313,7 @@ i.r{background:var(--vert)}i.d{background:var(--trait)}
 <h1 id="choixTitre"></h1>
 <img id="apercu" alt="Aperçu du document" hidden>
 <p id="nomPdf" class="doux" hidden></p>
-<fieldset><legend>Sens</legend><div class="choix">
-<label><input type="radio" name="sens" value="Dépense"><span>Dépense</span></label>
-<label><input type="radio" name="sens" value="Recette"><span>Recette</span></label>
-</div></fieldset>
-<fieldset><legend>Document</legend><div class="choix">
-<label><input type="radio" name="nature" value="Devis"><span>Devis</span></label>
-<label><input type="radio" name="nature" value="Facture"><span>Facture</span></label>
-<label><input type="radio" name="nature" value="Ticket"><span>Ticket</span></label>
-</div></fieldset>
+<div hidden><input type="radio" name="sens" value="Dépense"><input type="radio" name="sens" value="Recette"><input type="radio" name="nature" value="Devis"><input type="radio" name="nature" value="Facture"><input type="radio" name="nature" value="Ticket"></div>
 <div class="ligne"><label class="champ" for="evenement">Événement</label><select id="evenement"></select></div>
 <div id="nouveau" hidden>
 <div class="ligne"><label class="champ" for="nvNom">Nom du nouvel événement</label><input id="nvNom" type="text" autocomplete="off" maxlength="80"></div>
@@ -313,11 +334,8 @@ i.r{background:var(--vert)}i.d{background:var(--trait)}
 <div class="ligne" data-si="dateEv"><label class="champ" for="dateEvenement">Date de l'événement</label><input id="dateEvenement" type="date"></div>
 <fieldset data-si="payeur"><legend>Qui a payé ?</legend><div class="choix" id="payeurs"></div></fieldset>
 <div class="ligne" data-si="devis"><label class="champ" for="statut">Statut du devis</label><select id="statut"><option>En attente</option><option>Accepté</option><option>Refusé</option></select></div>
-<fieldset data-si="facture"><legend>Facture déjà payée ?</legend><div class="choix">
-<label><input type="radio" name="paye" value="oui"><span>Oui</span></label>
-<label><input type="radio" name="paye" value="non"><span>Pas encore</span></label>
-</div></fieldset>
 <div class="ligne" data-si="echeance"><label class="champ" for="echeance">Échéance (facultatif)</label><input id="echeance" type="date"></div>
+<label class="case" data-si="facture"><input type="checkbox" id="paye"><span>Déjà réglée</span></label>
 <div class="ligne" data-si="datePaiement"><label class="champ" for="datePaiement">Date du paiement</label><input id="datePaiement" type="date"></div>
 <div class="ligne" data-si="mode"><label class="champ" for="mode">Mode de paiement</label><select id="mode"></select></div>
 <div class="ligne"><label class="champ" for="commentaire">Commentaire (facultatif)</label><input id="commentaire" type="text" autocomplete="off" maxlength="300"></div>
@@ -327,7 +345,7 @@ i.r{background:var(--vert)}i.d{background:var(--trait)}
 </section>
 
 <section id="payer" hidden>
-<h1>Facture payée</h1>
+<h1 id="payerTitre"></h1>
 <p id="payerResume"></p>
 <div class="ligne"><label class="champ" for="pDate">Date du paiement</label><input id="pDate" type="date"></div>
 <fieldset id="pPayeurBloc"><legend>Qui a payé ?</legend><div class="choix" id="pPayeurs"></div></fieldset>
@@ -448,7 +466,7 @@ function erreur(e) {
   }
   if (e) m.scrollIntoView({ block: 'center' });
 }
-var ouvert = '', PROFONDS = /^(source|membre|suivi|historique|fiche|corriger|supprimer|stat|camera|choix|verif|payer|relancer|compte|avance|solder|alertes|fini)/;
+var ouvert = '', PROFONDS = /^(source|membre|suivi|historique|fiche|corriger|supprimer|stat|projet|camera|choix|verif|payer|relancer|compte|avance|solder|alertes|fini)/;
 function ecran(id, texte) {
   if (PROFONDS.test(id) && !(history.state && history.state.app)) history.pushState({ app: 1 }, '');
   ouvert = id; window.montrerInstallation(); montrerMaj();
@@ -517,15 +535,18 @@ function charger() {
 function afficherAttente() {
   var z = $('enAttente'); z.textContent = '';
   var h = document.createElement('h1'), n = donnees.attente.length;
-  h.textContent = n ? (n === 1 ? '1 facture en attente de paiement' : n + ' factures en attente de paiement') : 'Aucune facture en attente';
+  h.textContent = n ? 'Factures à régler' : 'Aucune facture à régler';
   z.appendChild(h);
   var tard = donnees.attente.some(function (f) { return f.echeance && jours(f.echeance, donnees.aujourdhui) > 0; });
   $('nAttente').hidden = !n; $('nAttente').textContent = n; $('nAttente').classList.toggle('tard', tard);
-  donnees.attente.forEach(function (f) {
+  [['Dépense', 'À payer'], ['Recette', 'À encaisser']].forEach(function (groupe) {
+  var siennes = donnees.attente.filter(function (f) { return f.sens === groupe[0]; });
+  if (siennes.length) z.appendChild(el('h2', groupe[1] + ' : ' + euros(cent(siennes.reduce(function (t, f) { return t + f.montant; }, 0)))));
+  siennes.forEach(function (f) {
     var b = document.createElement('div'); b.className = 'facture';
     var t = document.createElement('strong'); t.textContent = f.tiers + ', ' + euros(f.montant);
     var i = document.createElement('div'); i.className = 'doux';
-    i.textContent = f.sens + (f.numero ? ' n° ' + f.numero : '') + ' du ' + francais(f.date) + ', ' + f.evenement;
+    i.textContent = 'Facture' + (f.numero ? ' n° ' + f.numero : '') + ' du ' + francais(f.date) + ', ' + f.evenement;
     b.append(t, i);
     var retard = f.echeance ? jours(f.echeance, donnees.aujourdhui) : 0;
     if (f.echeance) {
@@ -534,9 +555,10 @@ function afficherAttente() {
       b.append(e);
     }
     noterRelance(b, f);
-    b.append(bouton('Marquer comme payée', function () { ouvrirPaiement(f); }));
+    b.append(bouton('Réglée', function () { ouvrirPaiement(f); }));
     if (f.sens === 'Recette' && (retard > 0 || !f.echeance)) b.append(bouton('Préparer une relance', function () { ouvrirRelance('Facture', f); }));
     z.appendChild(b);
+  });
   });
 }
 function bouton(texte, action) {
@@ -590,8 +612,8 @@ function choisirMembre(titre, comptes, action) {
   listeComptes($('membres'), comptes, function (c) { compte = c; action(); }); ecran('membre');
 }
 /** Une tuile de l'accueil ouvre l'ajout avec le sens et le document déjà choisis. */
-function ajouter(titre, texte, sens, nature) {
-  erreur(); prevu = { sens: sens, nature: nature };
+function ajouter(titre, texte, sens, nature, pour) {
+  erreur(); prevu = { sens: sens, nature: nature, evenement: pour || '' };
   $('sourceTitre').textContent = titre; $('sourceTexte').textContent = texte; ecran('source');
 }
 function ouvrirCompte(c) {
@@ -871,9 +893,9 @@ function nouveauDoc() {
   $('nomPdf').hidden = !doc.nom; $('nomPdf').textContent = doc.nom || '';
   document.querySelectorAll('#choix input[type=radio]').forEach(function (x) { x.checked = x.value === prevu.sens || x.value === prevu.nature; });
   $('lire').textContent = doc.sans ? 'Continuer' : 'Lire le document';
-  $('choixTitre').textContent = prevu.sens && prevu.nature ? 'Pour quel événement ?' : 'C\'est quoi ?';
+  $('choixTitre').textContent = 'Pour quel événement ?';
   ['evenement', 'nvNom', 'nvDate'].forEach(function (id) { $(id).value = ''; });
-  $('nouveau').hidden = true;
+  $('nouveau').hidden = true; choisirValeur($('evenement'), prevu.evenement);
   ecran('choix');
 }
 
@@ -901,7 +923,7 @@ function lire() {
 }
 function montrer(r) {
   var recette = radio('sens') === 'Recette', ev = evenement();
-  $('resume').textContent = radio('sens') + ', ' + radio('nature').toLowerCase() + ', ' + ev;
+  $('resume').textContent = $('sourceTitre').textContent + ', ' + ev;
   $('tiersNom').textContent = recette ? 'Client' : 'Prestataire ou magasin';
   $('date').value = r.date || '';
   $('montant').value = r.montant ? r.montant.toFixed(2).replace('.', ',') : '';
@@ -912,17 +934,18 @@ function montrer(r) {
   $('dateEvenement').value = $('evenement').value === NOUVEAU ? $('nvDate').value : donnees.datesEvenements[ev] || '';
   decocher('payeur'); $('mode').value = ''; $('commentaire').value = ''; $('statut').value = 'En attente';
   $('datePaiement').value = ''; $('echeance').value = r.echeance || ''; $('doublon').hidden = true; doc.doublonOk = false;
-  document.querySelectorAll('input[name=paye]').forEach(function (x) { x.checked = false; });
+  $('paye').checked = false;
   adapter(); ecran('verif');
 }
 function adapter() {
-  var n = radio('nature'), depense = radio('sens') === 'Dépense', paye = n === 'Ticket' || (n === 'Facture' && radio('paye') === 'oui');
+  var n = radio('nature'), depense = radio('sens') === 'Dépense', paye = n === 'Ticket' || (n === 'Facture' && $('paye').checked);
   var visible = {
     ligne: n !== 'Devis', dateEv: n !== 'Devis' && $('evenement').value !== FRAIS, payeur: paye && depense, devis: n === 'Devis',
-    facture: n === 'Facture', echeance: n === 'Facture' && radio('paye') === 'non', datePaiement: n === 'Facture' && paye, mode: paye && (!depense || radio('payeur') === ASSO)
+    facture: n === 'Facture', echeance: n === 'Facture' && !paye, datePaiement: n === 'Facture' && paye, mode: paye && (!depense || radio('payeur') === ASSO)
   };
   document.querySelectorAll('[data-si]').forEach(function (x) { x.hidden = !visible[x.dataset.si]; });
   listeModes($('mode'), depense);
+  $('enregistrer').textContent = n === 'Facture' && !paye ? (depense ? 'Mettre dans « À payer »' : 'Mettre dans « À encaisser »') : 'Enregistrer';
 }
 /** « Qui a payé ? » : l'association, ou un membre. Une dépense payée par un membre va sur son compte. */
 function payeurs(zone, nom, action) {
@@ -946,14 +969,13 @@ function modePaiement() {
 }
 function enregistrer() {
   erreur();
-  var n = radio('nature'), montant = nombre($('montant').value), paye = radio('paye');
+  var n = radio('nature'), montant = nombre($('montant').value), paye = $('paye').checked;
   if (!$('date').value) return erreur('Vérifie la date du document.');
   if (!(montant > 0)) return erreur('Vérifie le montant, par exemple 45,90.');
   if (!$('tiers').value.trim()) return erreur('Vérifie le nom du client ou du prestataire.');
   if (n !== 'Devis' && !$('type').value) return erreur('Choisis le type.');
-  if (n === 'Facture' && !paye) return erreur('Indique si la facture est déjà payée.');
-  if (n === 'Facture' && paye === 'oui' && !$('datePaiement').value) return erreur('Indique la date du paiement.');
-  if (n === 'Ticket' || (n === 'Facture' && paye === 'oui')) {
+  if (n === 'Facture' && paye && !$('datePaiement').value) return erreur('Indique la date du paiement.');
+  if (n === 'Ticket' || (n === 'Facture' && paye)) {
     if (radio('sens') === 'Dépense' && !radio('payeur')) return erreur('Indique qui a payé.');
     if ((radio('sens') === 'Recette' || radio('payeur') === ASSO) && !$('mode').value) return erreur('Choisis le mode de paiement.');
   }
@@ -961,7 +983,7 @@ function enregistrer() {
     doublonOk: !!doc.doublonOk, echeance: $('echeance').value,
     reference: doc.reference, sens: radio('sens'), nature: n, evenement: evenement(), date: $('date').value, montant: montant,
     tiers: $('tiers').value, numero: $('numero').value, type: $('type').value, dateEvenement: $('dateEvenement').value,
-    payeur: membrePayeur('payeur'), statut: $('statut').value, paye: paye === 'oui', datePaiement: $('datePaiement').value,
+    payeur: membrePayeur('payeur'), statut: $('statut').value, paye: paye, datePaiement: $('datePaiement').value,
     mode: $('mode').value, commentaire: $('commentaire').value,
     fichier: doc.sans ? null : { type: doc.type, contenu: doc.contenu }, sansDocument: !!doc.sans
   };
@@ -971,8 +993,8 @@ function enregistrer() {
       $('doublonTexte').textContent = r.doublon; $('doublon').hidden = false; ecran('verif');
       return $('doublon').scrollIntoView({ block: 'center' });
     }
-    fini(r.enAttente ? 'Rangée, en attente de paiement' : 'C\'est enregistré',
-      r.enAttente ? 'La ligne sera ajoutée au tableau quand tu marqueras la facture comme payée.' : r.lien ? 'La ligne est dans le tableau et le fichier est rangé.' : 'La ligne est dans le tableau, sans justificatif.', r);
+    fini(r.enAttente ? (d.sens === 'Dépense' ? 'Rangée dans « À payer »' : 'Rangée dans « À encaisser »') : 'C\'est enregistré',
+      r.enAttente ? 'Quand elle est réglée, ouvre « Factures à régler » et touche « Réglée » : la ligne s\'ajoutera au tableau.' : r.lien ? 'La ligne est dans le tableau et le fichier est rangé.' : 'La ligne est dans le tableau, sans justificatif.', r);
   }).catch(function (e) { ecran('verif'); erreur(e); });
 }
 function fini(titre, texte, r) {
@@ -982,14 +1004,14 @@ function fini(titre, texte, r) {
 }
 
 // ----- Historique, corrections, bilan -----
-var lignes = [], fiche = null, combien = 0, bilans = [], origine = 'historique';
+var lignes = [], fiche = null, combien = 0, bilans = [], origine = 'historique', aRegler = [], projet = '', retourProjet = 'stats';
 function el(nom, texte, classe) { var x = document.createElement(nom); if (texte !== undefined) x.textContent = texte; if (classe) x.className = classe; return x; }
 function sansAccent(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 function champMontant(n) { return n ? n.toFixed(2).replace('.', ',') : ''; }
 function genreFiche(x) {
   if (x.genre === 'Devis') return x.sens === 'Recette' ? 'Devis envoyé' : 'Devis reçu';
   if (x.genre === 'En attente') return x.sens === 'Recette' ? 'Facture à encaisser' : 'Facture à payer';
-  return x.genre;
+  return x.genre === 'Dépense' ? 'Sortie' : x.genre === 'Recette' ? 'Entrée' : x.genre;
 }
 function nomFiche(x) { return x.genre === 'Avance' ? 'Avance à ' + x.tiers : x.tiers; }
 function chercherLignes() {
@@ -1033,6 +1055,8 @@ function ouvrirFiche(x) {
   $('ficheLien').textContent = '';
   if (x.lien) { var a = el('a', 'Voir le justificatif'); a.href = x.lien; a.target = '_blank'; a.rel = 'noopener'; $('ficheLien').appendChild(a); }
   else if (!av) $('ficheLien').textContent = 'Pas de justificatif.';
+  aRegler = x.genre === 'En attente' ? donnees.attente.filter(function (f) { return f.sens === x.sens && f.date === x.date && f.montant === x.montant && f.tiers === x.tiers && String(f.numero || '') === String(x.numero || ''); }) : [];
+  $('ficheRegler').hidden = aRegler.length !== 1;
   ecran('fiche');
 }
 /** Choisit une valeur, même si elle n'est plus dans la liste du tableau. */
@@ -1172,10 +1196,10 @@ function graphiqueMois(t, an) {
     var d = an + '-' + ('0' + (m + 1)).slice(-2) + '-01', x = totaux(entre(t, d, decaler(d, 'mois', 1))); x.debut = d; v.push(x); max = Math.max(max, x.recettes, x.depenses);
   }
   if (!max) return null;
-  leg.append(el('i', undefined, 'r'), el('span', 'Recettes'), el('i', undefined, 'd'), el('span', 'Dépenses')); z.append(leg, g);
+  leg.append(el('i', undefined, 'r'), el('span', 'Entrées'), el('i', undefined, 'd'), el('span', 'Sorties')); z.append(leg, g);
   v.forEach(function (x, i) {
     var b = bouton('', function () { document.querySelector('input[name=sPeriode][value=mois]').checked = true; sDebut = x.debut; montrerStats(); }), h = el('span', undefined, 'paire');
-    b.className = 'colonne'; b.setAttribute('aria-label', nomPeriode(x.debut, 'mois') + ' : recettes ' + euros(x.recettes) + ', dépenses ' + euros(x.depenses)); b.title = b.getAttribute('aria-label');
+    b.className = 'colonne'; b.setAttribute('aria-label', nomPeriode(x.debut, 'mois') + ' : entrées ' + euros(x.recettes) + ', sorties ' + euros(x.depenses)); b.title = b.getAttribute('aria-label');
     ['recettes', 'depenses'].forEach(function (k) { var c = el('i', undefined, k[0]); c.style.height = (x[k] ? Math.max(2, Math.abs(x[k]) / max * 100) : 0) + '%'; h.appendChild(c); });
     b.append(h, el('small', MOIS[i][0].toUpperCase())); g.appendChild(b);
   });
@@ -1191,7 +1215,7 @@ function montrerStats() {
   $('sAvant').disabled = debutPeriode(dates[0], t) >= sDebut; $('sApres').disabled = debutPeriode(dates[dates.length - 1], t) <= sDebut;
   var hero = el('div', undefined, 'heros'); hero.append(el('span', x.resultat < 0 ? 'Perte' : 'Bénéfice'), el('strong', euros(x.resultat), couleur(x.resultat)), el('small', av(euros(p.resultat)))); z.appendChild(hero);
   var g = el('div', undefined, 'chiffres');
-  g.append(chiffre('Recettes', euros(x.recettes), av(euros(p.recettes))), chiffre('Dépenses', euros(x.depenses), av(euros(p.depenses))), chiffre('Événements', String(n), av(String(nombreEvenements(avantD, sDebut, t)))));
+  g.append(chiffre('Entrées', euros(x.recettes), av(euros(p.recettes))), chiffre('Sorties', euros(x.depenses), av(euros(p.depenses))), chiffre('Événements', String(n), av(String(nombreEvenements(avantD, sDebut, t)))));
   z.appendChild(g);
   if (t === 'annee') {
     var b = bilans.filter(function (y) { return String(y.annee) === sDebut.slice(0, 4); })[0], gm = graphiqueMois(tout, sDebut.slice(0, 4));
@@ -1199,45 +1223,66 @@ function montrerStats() {
     if (gm) z.append(el('h2', 'Mois par mois'), gm);
   }
   var types = parType(ici.filter(function (l) { return l.genre === 'Dépense'; })), rec = parType(ici.filter(function (l) { return l.genre === 'Recette'; }));
-  z.appendChild(el('h2', 'Dépenses par type')); z.appendChild(types.length ? barres(types) : el('p', 'Aucune dépense sur cette période.', 'doux'));
-  if (rec.length) z.append(el('h2', 'Recettes par type'), barres(rec));
+  z.appendChild(el('h2', 'Sorties par type')); z.appendChild(types.length ? barres(types) : el('p', 'Aucune sortie sur cette période.', 'doux'));
+  if (rec.length) z.append(el('h2', 'Entrées par type'), barres(rec));
   // Le bénéfice d'un événement reste complet, même s'il est payé sur plusieurs périodes.
   var evs = evenementsConnus().filter(function (e) { return ici.some(function (l) { return l.evenement === e.nom; }); }).map(function (e) { e.t = totaux(tout.filter(function (l) { return l.evenement === e.nom; })); return e; })
     .sort(function (a, c) { return c.t.resultat - a.t.resultat; });
   z.appendChild(el('h2', 'Bénéfice par événement'));
-  z.appendChild(el('p', evs.length ? 'Entrées moins dépenses, sur toute la vie de l\'événement. Touche-le pour le détail.' : 'Aucun mouvement d\'événement sur cette période.', 'doux petit'));
+  z.appendChild(el('p', evs.length ? 'Entrées moins sorties, sur toute la vie de l\'événement. Touche-le pour le détail.' : 'Aucun mouvement d\'événement sur cette période.', 'doux petit'));
   evs.forEach(function (e) {
-    var k = bouton('', function () { ouvrirEvenement(e.nom); }), s1 = el('span'); k.className = 'element';
-    s1.append(el('strong', e.nom), el('small', 'Entrées ' + euros(e.t.recettes) + ', dépenses ' + euros(e.t.depenses))); k.append(s1, el('b', euros(e.t.resultat), couleur(e.t.resultat))); z.appendChild(k);
+    var k = bouton('', function () { retourProjet = 'stats'; ouvrirEvenement(e.nom); }), s1 = el('span'); k.className = 'element';
+    s1.append(el('strong', e.nom), el('small', 'Entrées ' + euros(e.t.recettes) + ', sorties ' + euros(e.t.depenses))); k.append(s1, el('b', euros(e.t.resultat), couleur(e.t.resultat))); z.appendChild(k);
   });
   if (evs.length > 2) z.appendChild(el('p', 'Bénéfice moyen : ' + euros(cent(evs.reduce(function (s0, e) { return s0 + e.t.resultat; }, 0) / evs.length)) + ' par événement.'));
   var frais = totaux(ici.filter(function (l) { return l.evenement === FRAIS; })), d1 = el('dl');
   function ligne(nom, v) { var r = el('div'); r.append(el('dt', nom), el('dd', v)); d1.appendChild(r); }
-  if (frais.recettes) ligne('Frais généraux, recettes', euros(frais.recettes));
-  ligne('Frais généraux, dépenses', euros(frais.depenses));
+  if (frais.recettes) ligne('Frais généraux, entrées', euros(frais.recettes));
+  ligne('Frais généraux, sorties', euros(frais.depenses));
   var att = resteAttente(lignes); ligne('Reste à encaisser aujourd\'hui', euros(att.recettes)); ligne('Reste à payer aujourd\'hui', euros(att.depenses));
   z.append(el('h2', 'À côté des événements'), d1);
   var sansDate = tout.filter(function (l) { return !l.date; }).length;
   if (sansDate) z.appendChild(el('p', sansDate + (sansDate > 1 ? ' lignes sans date ne sont pas comptées.' : ' ligne sans date n\'est pas comptée.'), 'retard'));
+}
+/** Une pochette par événement, la plus récente d'abord, puis les frais généraux. Un événement sur deux années n'en a qu'une. */
+function ouvrirProjets() {
+  erreur(); ecran('', 'Chargement…');
+  chercherLignes().then(function () {
+    var z = $('pListe'); z.textContent = '';
+    evenementsConnus().sort(function (a, b) { return (b.jour || b.mois).localeCompare(a.jour || a.mois) || a.nom.localeCompare(b.nom); }).concat({ nom: FRAIS }).forEach(function (e) {
+      var siennes = lignes.filter(function (x) { return x.evenement === e.nom; }), t = totaux(siennes.filter(function (x) { return x.genre === 'Recette' || x.genre === 'Dépense'; }));
+      var att = siennes.filter(function (x) { return x.genre === 'En attente'; }).length, g = el('span');
+      var b = bouton('', function () { retourProjet = 'projets'; ouvrirEvenement(e.nom); }); b.className = 'element';
+      g.append(el('strong', e.nom), el('small', siennes.length ? 'Entrées ' + euros(t.recettes) + ', sorties ' + euros(t.depenses) : 'Vide'));
+      if (att) g.append(el('small', att + (att > 1 ? ' factures à régler' : ' facture à régler')));
+      b.append(g, el('b', euros(t.resultat), couleur(t.resultat))); z.appendChild(b);
+    });
+    ecran('projets');
+  }).catch(function (e) { ecran('accueil'); erreur(e); });
 }
 function resteAttente(t) {
   return totaux(t.filter(function (x) { return x.genre === 'En attente'; }).map(function (x) { return { genre: x.sens, montant: x.montant }; }));
 }
 function ouvrirEvenement(nom) {
   var siennes = lignes.filter(function (x) { return x.evenement === nom; }), pay = siennes.filter(function (x) { return x.genre === 'Recette' || x.genre === 'Dépense'; });
-  var t = totaux(pay), att = resteAttente(siennes), z = $('eCorps'), g = el('div', undefined, 'chiffres'), hero = el('div', undefined, 'heros'); z.textContent = ''; erreur();
+  var t = totaux(pay), att = resteAttente(siennes), z = $('eCorps'), g = el('div', undefined, 'chiffres'), hero = el('div', undefined, 'heros'); z.textContent = ''; erreur(); projet = nom;
   $('eTitre').textContent = nom;
-  hero.append(el('span', t.resultat < 0 ? 'Perte' : 'Bénéfice'), el('strong', euros(t.resultat), couleur(t.resultat)));
+  hero.append(el('span', nom === FRAIS ? 'Entrées moins sorties' : t.resultat < 0 ? 'Perte' : 'Bénéfice'), el('strong', euros(t.resultat), couleur(t.resultat)));
   if (att.recettes || att.depenses) hero.append(el('small', 'Avec les factures en attente : ' + euros(cent(t.resultat + att.resultat))));
-  g.append(chiffre('Recettes', euros(t.recettes), att.recettes ? 'À encaisser : ' + euros(att.recettes) : ''), chiffre('Dépenses', euros(t.depenses), att.depenses ? 'À payer : ' + euros(att.depenses) : '')); z.append(hero, g);
+  g.append(chiffre('Entrées', euros(t.recettes), att.recettes ? 'À encaisser : ' + euros(att.recettes) : ''), chiffre('Sorties', euros(t.depenses), att.depenses ? 'À payer : ' + euros(att.depenses) : '')); z.append(hero, g);
   var types = parType(pay.filter(function (x) { return x.genre === 'Dépense'; }));
-  if (types.length) z.append(el('h2', 'Dépenses par type'), barres(types));
-  z.appendChild(el('h2', 'Toutes les lignes')); siennes.forEach(function (x) { z.appendChild(elementLigne(x, 'statEvenement')); });
+  if (types.length) z.append(el('h2', 'Sorties par type'), barres(types));
+  var plus = bouton('Ajouter un document', function () { erreur(); $('paNom').textContent = nom; ecran('projetAjouter'); }); plus.className = 'plein'; g.after(plus);
+  [['Factures à régler', 'En attente'], ['Sorties', 'Dépense'], ['Entrées', 'Recette'], ['Devis', 'Devis']].forEach(function (c) {
+    var t1 = siennes.filter(function (x) { return x.genre === c[1]; }); if (!t1.length) return;
+    z.appendChild(el('h2', c[0])); t1.forEach(function (x) { z.appendChild(elementLigne(x, 'statEvenement')); });
+  });
+  if (!siennes.length) z.appendChild(el('p', 'Rien dans cette pochette pour l\'instant.', 'doux'));
   ecran('statEvenement');
 }
 
 // ----- Nouvelle version -----
-var VERSION = '97cd1a2cae13', nouvelleVersion = '', vuVersion = 0;
+var VERSION = 'a59aa0efff52', nouvelleVersion = '', vuVersion = 0;
 /** Compare avec la version en ligne, à l'ouverture, au retour dans l'app et toutes les 15 minutes. */
 function chercherVersion() {
   if (document.hidden || Date.now() - vuVersion < 60000) return;
@@ -1253,7 +1298,8 @@ function montrerMaj() { $('maj').hidden = !nouvelleVersion || !/^(accueil|connex
 function ouvrirPaiement(f) {
   erreur(); facture = f; facture.operation = facture.operation || reference();
   $('payerResume').textContent = f.tiers + ', ' + euros(f.montant) + (f.numero ? ', n° ' + f.numero : '');
-  $('pDate').value = ''; decocher('pPayeur');
+  $('payerTitre').textContent = f.sens === 'Dépense' ? 'Facture payée' : 'Facture encaissée';
+  $('pDate').value = donnees.aujourdhui; decocher('pPayeur');
   listeModes($('pMode'), f.sens === 'Dépense'); $('pMode').value = ''; modePaiement();
   ecran('payer');
 }
@@ -1266,7 +1312,7 @@ function payer() {
   serveur('marquerPayee', {
     operation: facture.operation, annee: facture.annee, reference: facture.reference,
     datePaiement: $('pDate').value, mode: $('pMode').value, payeur: facture.sens === 'Dépense' ? membrePayeur('pPayeur') : ''
-  }).then(function () { fini('C\'est enregistré', 'La facture payée est dans le tableau, à la date du paiement.'); })
+  }).then(function () { fini('C\'est enregistré', 'La facture est réglée. Sa ligne est dans le tableau, à la date du paiement.'); })
     .catch(function (e) { ecran('payer'); erreur(e); });
 }
 
@@ -1280,10 +1326,18 @@ $('camEssayer').onclick = ouvrirCamera;
 $('camPrendre').onclick = prendrePhoto;
 $('camUtiliser').onclick = function () { doc = camPhoto; nouveauDoc(); };
 $('camAnnuler').onclick = function () { ecran('source'); };
-$('tFacture').onclick = function () { ajouter('Facture reçue', 'Une facture que l\'asso doit payer ou a payée.', 'Dépense', 'Facture'); };
-$('tTicket').onclick = function () { ajouter('Ticket, frais', 'Un achat déjà payé, par l\'asso, Julien ou Lou.', 'Dépense', 'Ticket'); };
-$('tDevis').onclick = function () { ajouter('Devis', 'Reçu d\'un prestataire ou envoyé à un client.', '', 'Devis'); };
-$('tRecette').onclick = function () { ajouter('Recette', 'Une facture envoyée à un client, ou de l\'argent reçu.', 'Recette', ''); };
+[
+  ['tFacture', 'Facture à payer', 'Une facture d\'un prestataire. Elle attend dans « À payer » jusqu\'à son règlement.', 'Dépense', 'Facture'],
+  ['tTicket', 'Ticket, frais', 'Un achat déjà payé, par l\'asso, Julien ou Lou.', 'Dépense', 'Ticket'],
+  ['tDevisRecu', 'Devis reçu', 'Le devis d\'un prestataire.', 'Dépense', 'Devis'],
+  ['tEnvoyee', 'Facture envoyée', 'Une facture faite dans SumUp pour un client. Elle attend dans « À encaisser » jusqu\'à son règlement.', 'Recette', 'Facture'],
+  ['tRecette', 'Argent reçu sans facture', 'Subvention, don, cotisation, billetterie : l\'argent est déjà arrivé.', 'Recette', 'Ticket'],
+  ['tDevisEnvoye', 'Devis envoyé', 'Un devis fait pour un client.', 'Recette', 'Devis']
+].forEach(function (t) {
+  var copie = $(t[0]).cloneNode(true); copie.removeAttribute('id'); copie.dataset.ajout = t[0]; $(t[3] === 'Dépense' ? 'paSorties' : 'paEntrees').appendChild(copie);
+  $(t[0]).onclick = function () { ajouter(t[1], t[2], t[3], t[4]); };
+  copie.onclick = function () { ajouter(t[1], t[2], t[3], t[4], projet); };
+});
 $('tAvance').onclick = function () { choisirMembre('L\'asso avance de l\'argent à qui ?', donnees.comptes, ouvrirAvance); };
 $('tRembourser').onclick = function () { choisirMembre('Quel compte solder ?', donnees.comptes.filter(function (c) { return c.solde; }), ouvrirSolde); };
 $('tAttente').onclick = function () { erreur(); ecran('suiviAttente'); };
@@ -1293,8 +1347,10 @@ $('tHistorique').onclick = function () { $('hCherche').value = ''; $('hGenre').v
 $('hCherche').oninput = $('hAnnee').onchange = $('hGenre').onchange = function () { combien = 40; listerLignes(); };
 $('hPlus').onclick = function () { combien += 40; listerLignes(); };
 $('ficheCorriger').onclick = ouvrirCorrection; $('ficheSupprimer').onclick = ouvrirSuppression; $('cOk').onclick = corriger; $('supOk').onclick = supprimer;
+$('ficheRegler').onclick = function () { ouvrirPaiement(aRegler[0]); };
 $('ficheRetour').onclick = function () { erreur(); ecran(origine); };
-$('eRetour').onclick = function () { erreur(); ecran('stats'); };
+$('eRetour').onclick = function () { erreur(); ecran(retourProjet); };
+$('tProjets').onclick = ouvrirProjets; $('paRetour').onclick = function () { erreur(); ecran('statEvenement'); };
 document.querySelectorAll('[data-fiche]').forEach(function (b) { b.onclick = function () { erreur(); ecran('fiche'); }; });
 document.querySelectorAll('input[name=cSens]').forEach(function (i) { i.onchange = function () { typesCorrection(); $('cMode').value = ''; adapterCorrection(); }; });
 $('cEvenement').onchange = function () { $('cDateEv').value = donnees.datesEvenements[$('cEvenement').value] || ''; adapterCorrection(); };
@@ -1309,14 +1365,15 @@ document.querySelectorAll('[data-retour]').forEach(function (b) { b.onclick = fu
 window.addEventListener('popstate', function () {
   if (!PROFONDS.test(ouvert)) return;
   if (/^(fiche|corriger|supprimer)$/.test(ouvert)) { erreur(); return ecran(origine); }
-  if (ouvert === 'statEvenement') { erreur(); return ecran('stats'); }
+  if (ouvert === 'statEvenement') { erreur(); return ecran(retourProjet); }
+  if (ouvert === 'projetAjouter') { erreur(); return ecran('statEvenement'); }
   erreur(); lecture++; doc = null; if (ouvert === 'fini') charger(); else ecran('accueil');
 });
 $('evenement').onchange = function () { $('nouveau').hidden = $('evenement').value !== NOUVEAU; };
 $('lire').onclick = lire; $('enregistrer').onclick = enregistrer; $('pOk').onclick = payer;
 $('retour').onclick = function () { erreur(); ecran('choix'); };
 document.querySelectorAll('[data-accueil]').forEach(function (b) { b.onclick = function () { erreur(); lecture++; doc = null; charger(); }; });
-document.querySelectorAll('input[name=paye]').forEach(function (x) { x.onchange = adapter; });
+$('paye').onchange = function () { if ($('paye').checked && !$('datePaiement').value) $('datePaiement').value = donnees.aujourdhui; adapter(); };
 $('relOk').onclick = creerRelance; $('compteAvance').onclick = ouvrirAvance; $('compteSolder').onclick = ouvrirSolde; $('avOk').onclick = creerAvance; $('soOk').onclick = solder;
 $('ouvrirAlertes').onclick = function () { erreur(); $('mailJulien').value = donnees.mailJulien; ecran('alertes'); };
 $('mailOk').onclick = garderMail;
