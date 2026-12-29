@@ -73,7 +73,24 @@ textarea{min-height:230px;resize:vertical}
 .tuile{position:relative;flex-direction:column;justify-content:flex-start;gap:8px;min-height:112px;padding:16px 6px 10px;margin:0;border-color:transparent;background:var(--bloc);font-size:15px;line-height:1.2}
 .tuile svg{width:36px;height:36px;flex:none;fill:none;stroke:var(--vert);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tuile:active{border-color:var(--vert)}
-.large{grid-template-columns:repeat(2,minmax(0,1fr))}
+#maj{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 20px;border-radius:10px;background:var(--vert);color:var(--nuit);font-weight:700}
+#maj span{flex:1}#maj button{width:auto;min-height:44px;margin:0;border-color:var(--nuit);color:var(--nuit)}
+.element{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 14px;margin:0 0 10px;border-color:transparent;background:var(--bloc);text-align:left;font-weight:400}
+.element span{min-width:0;overflow-wrap:anywhere}.element strong{display:block}.element b{white-space:nowrap}
+.element small{font-size:15px;color:var(--doux)}
+dl{margin:0 0 18px}dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--trait)}
+dt{color:var(--doux)}dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}
+.danger{border-color:var(--alerte);color:var(--alerte)}
+.petit{font-size:15px}
+.pas{display:flex;align-items:center;gap:10px;margin:0 0 18px}.pas strong{flex:1;text-align:center;font-size:19px}.pas button{width:54px;margin:0;padding:0;font-size:28px}
+.heros{padding:18px 16px;margin:0 0 10px;border-radius:10px;background:var(--bloc)}.heros span,.heros small,.chiffre span,.chiffre small{display:block;color:var(--doux)}.heros strong{display:block;font-size:38px;line-height:1.2}
+.chiffres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.chiffre{padding:12px 14px;border-radius:10px;background:var(--bloc)}.chiffre strong{display:block;font-size:21px;overflow-wrap:anywhere}.chiffre small,.heros small{font-size:15px}
+.rangBarre{display:block;width:100%;margin:0 0 14px;padding:0}.barreNom{display:flex;justify-content:space-between;gap:12px;margin:0 0 5px}.barreNom b{white-space:nowrap}
+.barre{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--vert)}
+.legende{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 10px}.legende i{width:12px;height:12px;border-radius:2px}.legende span{margin-right:10px}
+i.r{background:var(--vert)}i.d{background:var(--trait)}
+.colonnes{display:flex;gap:2px;height:170px;margin:0 0 8px}.colonne{flex:1;flex-direction:column;min-width:0;min-height:0;height:100%;padding:0;margin:0;border:0;border-radius:4px;font-weight:400}
+.paire{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;width:100%;min-height:0;border-bottom:1px solid var(--trait)}.paire i{width:36%;max-width:14px;border-radius:4px 4px 0 0}
 .nombre{position:absolute;top:8px;right:8px;min-width:26px;padding:3px 7px;border-radius:13px;background:var(--vert);color:var(--nuit);font-size:15px}
 .nombre.tard{background:var(--alerte)}
 #comptes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -87,6 +104,7 @@ textarea{min-height:230px;resize:vertical}
 <div class="marque">COMPTA<b>LIQUIDE</b></div>
 </header>
 <main>
+<div id="maj" role="status" hidden><span>Nouvelle version disponible</span><button type="button" id="majOk">Mettre à jour</button></div>
 <div id="message" role="alert" hidden></div>
 <p id="attente" role="status">Chargement…</p>
 
@@ -142,8 +160,10 @@ textarea{min-height:230px;resize:vertical}
 <h2>Qui doit quoi</h2>
 <div id="comptes"></div>
 <h2>Suivre et régler</h2>
-<div class="grille large">
-<button type="button" class="tuile" id="tAttente"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Factures à payer ou à encaisser</span><b class="nombre" id="nAttente" hidden></b></button>
+<div class="grille">
+<button type="button" class="tuile" id="tHistorique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11"/></svg><span>Historique</span></button>
+<button type="button" class="tuile" id="tStats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></svg><span>Statistiques</span></button>
+<button type="button" class="tuile" id="tAttente"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Factures en attente</span><b class="nombre" id="nAttente" hidden></b></button>
 <button type="button" class="tuile" id="tSuiviDevis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M8 9h8M8 12.5h5"/></svg><span>Devis sans réponse</span><b class="nombre" id="nDevis" hidden></b></button>
 <button type="button" class="tuile" id="ouvrirAlertes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg><span>Alertes par mail</span></button>
 <button type="button" class="tuile" id="ouvrirGroq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg><span>Clé Groq</span></button>
@@ -155,6 +175,7 @@ textarea{min-height:230px;resize:vertical}
 <p id="sourceTexte" class="doux"></p>
 <button class="plein" id="photo">Prendre une photo</button>
 <label class="bouton">Importer une photo ou un PDF<input class="cache" id="fichier" type="file" accept="image/*,application/pdf"></label>
+<button id="sansDoc">Saisir sans document</button>
 <button class="lien" data-retour>Annuler</button>
 </section>
 
@@ -162,6 +183,77 @@ textarea{min-height:230px;resize:vertical}
 <h1 id="membreTitre"></h1>
 <div id="membres"></div>
 <button class="lien" data-retour>Annuler</button>
+</section>
+
+<section id="historique" hidden>
+<h1>Historique</h1>
+<div class="ligne"><label class="champ" for="hCherche">Rechercher</label><input id="hCherche" type="text" autocomplete="off" placeholder="Nom, montant, numéro, événement"></div>
+<div class="deux ligne"><select id="hAnnee" aria-label="Année"></select><select id="hGenre" aria-label="Type de ligne"><option value="">Tout</option><option value="Dépense">Dépenses</option><option value="Recette">Recettes</option><option>Devis</option><option value="En attente">En attente</option><option value="Avance">Avances</option></select></div>
+<p id="hNombre" class="doux" role="status"></p>
+<div id="hListe"></div>
+<button id="hPlus" hidden>Afficher plus</button>
+<button class="lien" data-retour>Retour à l'accueil</button>
+</section>
+
+<section id="fiche" hidden>
+<h1 id="ficheTitre"></h1>
+<dl id="ficheChamps"></dl>
+<p id="ficheLien"></p>
+<button class="plein" id="ficheCorriger">Corriger</button>
+<button class="danger" id="ficheSupprimer">Supprimer</button>
+<button class="lien" id="ficheRetour">Retour</button>
+</section>
+
+<section id="corriger" hidden>
+<h1>Corriger la ligne</h1>
+<fieldset data-co="sens"><legend>Sens</legend><div class="choix">
+<label><input type="radio" name="cSens" value="Dépense"><span>Dépense</span></label>
+<label><input type="radio" name="cSens" value="Recette"><span>Recette</span></label>
+</div></fieldset>
+<div class="ligne"><label class="champ" for="cDate" id="cDateNom"></label><input id="cDate" type="date"></div>
+<div class="ligne"><label class="champ" for="cMontant" id="cMontantNom"></label><input id="cMontant" type="text" inputmode="decimal" autocomplete="off"></div>
+<div class="ligne" data-co="avance"><label class="champ" for="cObjet">Pour quoi</label><input id="cObjet" type="text" autocomplete="off" maxlength="120"></div>
+<div class="ligne" data-co="avance"><label class="champ" for="cRendu">Rendu à l'asso (€)</label><input id="cRendu" type="text" inputmode="decimal" autocomplete="off"></div>
+<div class="ligne" data-co="avance"><label class="champ" for="cRembourse">Remboursé au membre (€)</label><input id="cRembourse" type="text" inputmode="decimal" autocomplete="off"></div>
+<div class="ligne" data-co="doc"><label class="champ" for="cTiers" id="cTiersNom"></label><input id="cTiers" type="text" autocomplete="off" maxlength="120"></div>
+<div class="ligne" data-co="doc"><label class="champ" for="cNumero">Numéro</label><input id="cNumero" type="text" autocomplete="off" maxlength="120"></div>
+<div class="ligne" data-co="type"><label class="champ" for="cType">Type</label><select id="cType"></select></div>
+<div class="ligne" data-co="doc"><label class="champ" for="cEvenement">Événement</label><select id="cEvenement"></select></div>
+<div class="ligne" data-co="dateEv"><label class="champ" for="cDateEv">Date de l'événement</label><input id="cDateEv" type="date"></div>
+<fieldset data-co="payeur"><legend>Qui a payé ?</legend><div class="choix" id="cPayeurs"></div></fieldset>
+<div class="ligne" data-co="mode"><label class="champ" for="cMode">Mode de paiement</label><select id="cMode"></select></div>
+<div class="ligne" data-co="statut"><label class="champ" for="cStatut">Statut du devis</label><select id="cStatut"><option>En attente</option><option>Accepté</option><option>Refusé</option></select></div>
+<div class="ligne" data-co="echeance"><label class="champ" for="cEcheance">Échéance (facultatif)</label><input id="cEcheance" type="date"></div>
+<div class="ligne" data-co="doc"><label class="champ" for="cCommentaire">Commentaire (facultatif)</label><input id="cCommentaire" type="text" autocomplete="off" maxlength="300"></div>
+<button class="plein" id="cOk">Enregistrer la correction</button>
+<button class="lien" data-fiche>Annuler</button>
+</section>
+
+<section id="supprimer" hidden>
+<h1>Supprimer cette ligne ?</h1>
+<p id="supResume"></p>
+<p id="supTexte" class="doux"></p>
+<button class="danger" id="supOk">Oui, supprimer</button>
+<button class="lien" data-fiche>Annuler</button>
+</section>
+
+<section id="stats" hidden>
+<h1>Statistiques</h1>
+<fieldset><legend class="cache">Période</legend><div class="choix">
+<label><input type="radio" name="sPeriode" value="semaine"><span>Semaine</span></label>
+<label><input type="radio" name="sPeriode" value="mois"><span>Mois</span></label>
+<label><input type="radio" name="sPeriode" value="annee" checked><span>Année</span></label>
+</div></fieldset>
+<div class="pas"><button id="sAvant" aria-label="Période précédente">‹</button><strong id="sNom" role="status"></strong><button id="sApres" aria-label="Période suivante">›</button></div>
+<div id="sCorps"></div>
+<p class="doux petit">On compte l'argent vraiment reçu ou payé, à la date du paiement. Les devis, les factures en attente, les avances et les remboursements entre l'asso et un membre n'entrent pas dans ces chiffres.</p>
+<button class="lien" data-retour>Retour à l'accueil</button>
+</section>
+
+<section id="statEvenement" hidden>
+<h1 id="eTitre"></h1>
+<div id="eCorps"></div>
+<button class="lien" id="eRetour">Retour aux statistiques</button>
 </section>
 
 <section id="suiviAttente" hidden>
@@ -338,7 +430,8 @@ function demarrer() {
   try { if (script) localStorage.setItem('script', script); else script = localStorage.getItem('script') || ''; } catch (e) { /* navigation privée */ }
   window.montrerInstallation();
   if (!script) return ecran('lienApp');
-  if (!location.hash) history.replaceState(null, '', '#' + script);
+  if (!location.hash || location.search) history.replaceState(null, '', location.pathname + '#' + script);
+  chercherVersion();
   ecran('', 'Chargement…');
   appel('etat', []).then(function (e) { ecran(e.code ? 'connexion' : 'codes'); }).catch(function (e) { ecran('echec'); erreur(e); });
 }
@@ -353,10 +446,10 @@ function erreur(e) {
   }
   if (e) m.scrollIntoView({ block: 'center' });
 }
-var ouvert = '', PROFONDS = /^(source|membre|suivi|camera|choix|verif|payer|relancer|compte|avance|solder|alertes|fini)/;
+var ouvert = '', PROFONDS = /^(source|membre|suivi|historique|fiche|corriger|supprimer|stat|camera|choix|verif|payer|relancer|compte|avance|solder|alertes|fini)/;
 function ecran(id, texte) {
   if (PROFONDS.test(id) && !(history.state && history.state.app)) history.pushState({ app: 1 }, '');
-  ouvert = id; window.montrerInstallation();
+  ouvert = id; window.montrerInstallation(); montrerMaj();
   if (id !== 'camera') arreterCamera();
   document.querySelectorAll('main > section').forEach(function (s) { s.hidden = s.id !== id; });
   $('attente').hidden = !!id;
@@ -711,6 +804,7 @@ function nouveauDoc() {
   $('apercu').hidden = !doc.apercu; if (doc.apercu) $('apercu').src = doc.apercu;
   $('nomPdf').hidden = !doc.nom; $('nomPdf').textContent = doc.nom || '';
   document.querySelectorAll('#choix input[type=radio]').forEach(function (x) { x.checked = x.value === prevu.sens || x.value === prevu.nature; });
+  $('lire').textContent = doc.sans ? 'Continuer' : 'Lire le document';
   $('choixTitre').textContent = prevu.sens && prevu.nature ? 'Pour quel événement ?' : 'C\'est quoi ?';
   ['evenement', 'nvNom', 'nvDate'].forEach(function (id) { $(id).value = ''; });
   $('nouveau').hidden = true;
@@ -803,7 +897,7 @@ function enregistrer() {
     tiers: $('tiers').value, numero: $('numero').value, type: $('type').value, dateEvenement: $('dateEvenement').value,
     payeur: membrePayeur('payeur'), statut: $('statut').value, paye: paye === 'oui', datePaiement: $('datePaiement').value,
     mode: $('mode').value, commentaire: $('commentaire').value,
-    fichier: { type: doc.type, contenu: doc.contenu }
+    fichier: doc.sans ? null : { type: doc.type, contenu: doc.contenu }, sansDocument: !!doc.sans
   };
   ecran('', 'Enregistrement…');
   serveur('enregistrer', d).then(function (r) {
@@ -812,7 +906,7 @@ function enregistrer() {
       return $('doublon').scrollIntoView({ block: 'center' });
     }
     fini(r.enAttente ? 'Rangée, en attente de paiement' : 'C\'est enregistré',
-      r.enAttente ? 'La ligne sera ajoutée au tableau quand tu marqueras la facture comme payée.' : 'La ligne est dans le tableau et le fichier est rangé.', r);
+      r.enAttente ? 'La ligne sera ajoutée au tableau quand tu marqueras la facture comme payée.' : r.lien ? 'La ligne est dans le tableau et le fichier est rangé.' : 'La ligne est dans le tableau, sans justificatif.', r);
   }).catch(function (e) { ecran('verif'); erreur(e); });
 }
 function fini(titre, texte, r) {
@@ -820,6 +914,274 @@ function fini(titre, texte, r) {
   if (r && r.lien) { var a = document.createElement('a'); a.href = r.lien; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.fichier; $('finiLien').appendChild(a); }
   ecran('fini');
 }
+
+// ----- Historique, corrections, bilan -----
+var lignes = [], fiche = null, combien = 0, bilans = [], origine = 'historique';
+function el(nom, texte, classe) { var x = document.createElement(nom); if (texte !== undefined) x.textContent = texte; if (classe) x.className = classe; return x; }
+function sansAccent(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function champMontant(n) { return n ? n.toFixed(2).replace('.', ',') : ''; }
+function genreFiche(x) {
+  if (x.genre === 'Devis') return x.sens === 'Recette' ? 'Devis envoyé' : 'Devis reçu';
+  if (x.genre === 'En attente') return x.sens === 'Recette' ? 'Facture à encaisser' : 'Facture à payer';
+  return x.genre;
+}
+function nomFiche(x) { return x.genre === 'Avance' ? 'Avance à ' + x.tiers : x.tiers; }
+function chercherLignes() {
+  return serveur('historique').then(function (r) {
+    lignes = r.sort(function (a, b) { return (b.date || '0').localeCompare(a.date || '0') || b.ligne - a.ligne; });
+    lignes.forEach(function (x) {
+      x.texte = sansAccent([nomFiche(x), x.objet, x.numero, x.evenement, x.type, x.mode, x.payeur, x.statut, x.commentaire, genreFiche(x), francais(x.date), champMontant(x.montant), x.montant].filter(Boolean).join(' '));
+    });
+  });
+}
+function ouvrirHistorique() {
+  erreur(); ecran('', 'Chargement…');
+  chercherLignes().then(function () {
+    var garde = $('hAnnee').value, annees = lignes.map(function (x) { return String(x.annee); }).filter(function (a, i, t) { return t.indexOf(a) === i; }).sort().reverse();
+    remplir($('hAnnee'), annees, 'Toutes années'); $('hAnnee').value = annees.indexOf(garde) >= 0 ? garde : '';
+    combien = 40; listerLignes(); ecran('historique');
+  }).catch(function (e) { ecran('accueil'); erreur(e); });
+}
+function listerLignes() {
+  var mots = sansAccent($('hCherche').value).split(/\s+/).filter(Boolean), z = $('hListe'); z.textContent = '';
+  var r = lignes.filter(function (x) {
+    return (!$('hAnnee').value || String(x.annee) === $('hAnnee').value) && (!$('hGenre').value || x.genre === $('hGenre').value) && mots.every(function (m) { return x.texte.indexOf(m) >= 0; });
+  });
+  $('hNombre').textContent = r.length ? r.length + (r.length > 1 ? ' lignes' : ' ligne') : 'Rien ne correspond.';
+  r.slice(0, combien).forEach(function (x) { z.appendChild(elementLigne(x, 'historique')); });
+  $('hPlus').hidden = r.length <= combien;
+}
+function elementLigne(x, retour) {
+  var b = bouton('', function () { origine = retour; ouvrirFiche(x); }), g = el('span');
+  b.className = 'element';
+  g.append(el('strong', nomFiche(x)), el('small', [francais(x.date), genreFiche(x), x.genre === 'Avance' ? x.objet : retour === 'historique' ? x.evenement : x.type].filter(Boolean).join(', ')));
+  b.append(g, el('b', euros(x.montant), x.genre === 'Recette' ? 'du' : '')); return b;
+}
+function ouvrirFiche(x) {
+  erreur(); fiche = x; $('ficheTitre').textContent = nomFiche(x);
+  var z = $('ficheChamps'), av = x.genre === 'Avance'; z.textContent = '';
+  [['Nature', genreFiche(x)], [av ? 'Versé' : 'Montant', euros(x.montant)], ['Dépensé', av && euros(x.depense)], ['Rendu à l\'asso', av && euros(x.rendu)], ['Remboursé au membre', av && euros(x.rembourse)],
+    [x.genre === 'Dépense' || x.genre === 'Recette' ? 'Date du paiement' : 'Date', francais(x.date)], ['Pour quoi', x.objet], ['Numéro', x.numero], ['Type', x.type], ['Événement', x.evenement], ['Date de l\'événement', francais(x.dateEvenement)],
+    ['Payé par', x.genre === 'Dépense' ? x.payeur || 'L\'asso' : ''], ['Mode de paiement', x.mode], ['Statut', x.statut], ['Échéance', francais(x.echeance)], ['Commentaire', x.commentaire], ['Tableau', x.annee]
+  ].forEach(function (c) { if (!c[1]) return; var d = el('div'); d.append(el('dt', c[0]), el('dd', c[1])); z.appendChild(d); });
+  $('ficheLien').textContent = '';
+  if (x.lien) { var a = el('a', 'Voir le justificatif'); a.href = x.lien; a.target = '_blank'; a.rel = 'noopener'; $('ficheLien').appendChild(a); }
+  else if (!av) $('ficheLien').textContent = 'Pas de justificatif.';
+  ecran('fiche');
+}
+/** Choisit une valeur, même si elle n'est plus dans la liste du tableau. */
+function choisirValeur(select, v) {
+  if (v && ![].some.call(select.options, function (o) { return o.value === v; })) select.add(new Option(v, v));
+  select.value = v || '';
+}
+function ouvrirCorrection() {
+  var x = fiche, av = x.genre === 'Avance'; erreur();
+  document.querySelectorAll('input[name=cSens]').forEach(function (i) { i.checked = i.value === x.sens; });
+  $('cDateNom').textContent = x.genre === 'Dépense' || x.genre === 'Recette' ? 'Date du paiement' : av ? 'Date' : 'Date du document';
+  $('cMontantNom').textContent = av ? 'Versé (€)' : 'Montant total (€)';
+  $('cDate').value = x.date; $('cMontant').value = champMontant(x.montant); $('cObjet').value = x.objet || ''; $('cRendu').value = champMontant(x.rendu); $('cRembourse').value = champMontant(x.rembourse);
+  $('cTiers').value = x.tiers; $('cNumero').value = x.numero; $('cDateEv').value = x.dateEvenement || ''; $('cStatut').value = x.statut || 'En attente'; $('cEcheance').value = x.echeance || ''; $('cCommentaire').value = x.commentaire || '';
+  remplir($('cEvenement'), [FRAIS].concat(donnees.listes.evenements.filter(function (e) { return e !== FRAIS; })), 'Choisir…'); choisirValeur($('cEvenement'), x.evenement);
+  payeurs($('cPayeurs'), 'cPayeur', adapterCorrection);
+  document.querySelectorAll('input[name=cPayeur]').forEach(function (i) { i.checked = x.genre === 'Dépense' && i.value === (x.payeur || ASSO); });
+  $('cMode').textContent = ''; typesCorrection(); choisirValeur($('cType'), x.type); adapterCorrection();
+  if (!x.payeur) choisirValeur($('cMode'), x.mode);
+  ecran('corriger');
+}
+function typesCorrection() { remplir($('cType'), donnees.listes[radio('cSens') === 'Recette' ? 'recette' : 'depense'], 'Choisir…'); }
+function adapterCorrection() {
+  var g = fiche.genre, depense = radio('cSens') === 'Dépense', regle = g === 'Dépense' || g === 'Recette', garde = $('cMode').value;
+  var visible = {
+    sens: g !== 'Avance', avance: g === 'Avance', doc: g !== 'Avance', type: regle || g === 'En attente', dateEv: (regle || g === 'En attente') && $('cEvenement').value !== FRAIS,
+    payeur: regle && depense, mode: regle && (!depense || radio('cPayeur') === ASSO), statut: g === 'Devis', echeance: g === 'En attente'
+  };
+  document.querySelectorAll('[data-co]').forEach(function (z) { z.hidden = !visible[z.dataset.co]; });
+  $('cTiersNom').textContent = depense ? 'Prestataire ou magasin' : 'Client';
+  listeModes($('cMode'), depense); if (garde && !(depense && garde === AVANCE)) choisirValeur($('cMode'), garde);
+}
+function viserFiche(d) { return { operation: fiche.operation, genre: fiche.genre, annee: fiche.annee, ligne: fiche.ligne, empreinte: fiche.empreinte, d: d }; }
+var SCANS = { range: ' Le justificatif est rangé au bon endroit.', garde: ' Le justificatif est resté à sa place.', corbeille: ' Le justificatif est dans la corbeille du Drive.', echec: ' Le justificatif n\'a pas pu être déplacé : vérifie-le dans le Drive.' };
+function corriger() {
+  erreur();
+  var av = fiche.genre === 'Avance', d, zero = function (id) { return $(id).value.trim() ? nombre($(id).value) : 0; };
+  if (!$('cDate').value) return erreur('Vérifie la date.');
+  if (av) {
+    d = { date: $('cDate').value, objet: $('cObjet').value, montant: zero('cMontant'), rendu: zero('cRendu'), rembourse: zero('cRembourse') };
+    if (isNaN(d.montant + d.rendu + d.rembourse)) return erreur('Vérifie les montants, par exemple 45,90.');
+    if (!d.objet.trim()) return erreur('Indique à quoi sert l\'argent.');
+  } else {
+    var m = nombre($('cMontant').value), regle = fiche.genre === 'Dépense' || fiche.genre === 'Recette', depense = radio('cSens') === 'Dépense';
+    if (!(m > 0)) return erreur('Vérifie le montant, par exemple 45,90.');
+    if (!$('cTiers').value.trim()) return erreur('Vérifie le nom du client ou du prestataire.');
+    if (fiche.genre !== 'Devis' && !$('cType').value) return erreur('Choisis le type.');
+    if (!$('cEvenement').value) return erreur('Choisis l\'événement.');
+    if (regle && depense && !radio('cPayeur')) return erreur('Indique qui a payé.');
+    if (regle && (!depense || radio('cPayeur') === ASSO) && !$('cMode').value) return erreur('Choisis le mode de paiement.');
+    d = {
+      sens: radio('cSens'), date: $('cDate').value, montant: m, tiers: $('cTiers').value.trim(), numero: $('cNumero').value.trim(), type: $('cType').value, evenement: $('cEvenement').value,
+      dateEvenement: $('cDateEv').value, payeur: regle && depense ? membrePayeur('cPayeur') : '', mode: $('cMode').value, statut: $('cStatut').value, echeance: $('cEcheance').value, commentaire: $('cCommentaire').value
+    };
+  }
+  fiche.operation = reference(); ecran('', 'Enregistrement…');
+  serveur('corrigerLigne', viserFiche(d)).then(function (r) { fini('Ligne corrigée', 'Le tableau, les soldes et les statistiques sont à jour.' + (SCANS[r.scan] || '')); })
+    .catch(function (e) { ecran('corriger'); erreur(e); });
+}
+function ouvrirSuppression() {
+  erreur(); fiche.operation = reference();
+  $('supResume').textContent = nomFiche(fiche) + ', ' + euros(fiche.montant) + ', ' + francais(fiche.date);
+  $('supTexte').textContent = 'La ligne disparaît du tableau et tu ne pourras pas annuler.' + (fiche.lien ? ' Son justificatif va dans la corbeille du Drive, où il reste 30 jours, sauf s\'il est dans un ancien dossier.' : '');
+  ecran('supprimer');
+}
+function supprimer() {
+  erreur(); ecran('', 'Suppression…');
+  serveur('supprimerLigne', viserFiche()).then(function (r) { fini('Ligne supprimée', 'Le tableau, les soldes et les statistiques sont à jour.' + (SCANS[r.scan] || '')); })
+    .catch(function (e) { ecran('supprimer'); erreur(e); });
+}
+// ----- Statistiques -----
+// Les totaux d'une année suivent la même règle que l'onglet Bilan du tableau, et sont comparés à lui.
+var sDebut = '', MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+function cent(n) { return Math.round(n * 100) / 100; }
+function plusJours(j, n) { return new Date(Date.parse(j) + n * 86400000).toISOString().slice(0, 10); }
+/** Début de la période qui contient ce jour ; la semaine commence le lundi. */
+function debutPeriode(j, t) {
+  if (t === 'annee') return j.slice(0, 4) + '-01-01';
+  if (t === 'mois') return j.slice(0, 7) + '-01';
+  return plusJours(j, -((new Date(j).getUTCDay() + 6) % 7));
+}
+function decaler(d, t, n) {
+  if (t === 'semaine') return plusJours(d, 7 * n);
+  var x = new Date(d); if (t === 'mois') x.setUTCMonth(x.getUTCMonth() + n); else x.setUTCFullYear(x.getUTCFullYear() + n);
+  return x.toISOString().slice(0, 10);
+}
+function nomPeriode(d, t) {
+  if (t === 'annee') return d.slice(0, 4);
+  if (t === 'mois') return MOIS[Number(d.slice(5, 7)) - 1].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + d.slice(0, 4);
+  return 'Du ' + francais(d).slice(0, 5) + ' au ' + francais(plusJours(d, 6));
+}
+function payees() { return lignes.filter(function (x) { return x.genre === 'Recette' || x.genre === 'Dépense'; }); }
+function totaux(t) {
+  var r = { recettes: 0, depenses: 0 };
+  t.forEach(function (x) { if (x.genre === 'Recette') r.recettes = cent(r.recettes + x.montant); else r.depenses = cent(r.depenses + x.montant); });
+  r.resultat = cent(r.recettes - r.depenses); return r;
+}
+function entre(t, d, f) { return t.filter(function (x) { return x.date && x.date >= d && x.date < f; }); }
+function evenementsConnus() {
+  var vus = {};
+  donnees.listes.evenements.concat(lignes.map(function (x) { return x.evenement; })).forEach(function (n) { if (n && n !== FRAIS) vus[n] = ''; });
+  lignes.forEach(function (x) { if (x.evenement in vus && x.dateEvenement) vus[x.evenement] = x.dateEvenement; });
+  return Object.keys(vus).map(function (n) { var j = vus[n] || donnees.datesEvenements[n] || ''; return { nom: n, jour: j, mois: j ? j.slice(0, 7) : (/^\d{4}-\d\d/.exec(n) || [''])[0] }; });
+}
+/** Événements qui ont lieu dans la période. Sans date précise, le mois vient de leur nom. */
+function nombreEvenements(d, f, t) {
+  return evenementsConnus().filter(function (e) { return e.jour ? e.jour >= d && e.jour < f : t !== 'semaine' && e.mois && e.mois + '-01' >= d && e.mois + '-01' < f; }).length;
+}
+function couleur(n) { return n < 0 ? 'doit' : n > 0 ? 'du' : ''; }
+function chiffre(nom, valeur, avant, classe) {
+  var d = el('div', undefined, 'chiffre'); d.append(el('span', nom), el('strong', valeur, classe || '')); if (avant) d.append(el('small', avant)); return d;
+}
+/** Barres horizontales : le montant est toujours écrit, la barre ne fait que comparer. */
+function barres(t, action) {
+  var z = el('div'), max = Math.max.apply(null, t.map(function (x) { return x.valeur; }));
+  t.forEach(function (x) {
+    var l = action ? bouton('', function () { action(x); }) : el('div'), h = el('span', undefined, 'barreNom'), g = el('span', undefined, 'barre');
+    l.className = 'rangBarre'; h.append(el('span', x.nom + (x.nombre > 1 ? ' (' + x.nombre + ')' : '')), el('b', euros(x.valeur)));
+    g.style.width = Math.max(1, x.valeur / max * 100) + '%'; l.append(h, g); z.appendChild(l);
+  });
+  return z;
+}
+function parType(t) {
+  var r = {};
+  t.forEach(function (x) { var n = x.type || 'Sans type'; r[n] = r[n] || { nom: n, valeur: 0, nombre: 0 }; r[n].valeur = cent(r[n].valeur + x.montant); r[n].nombre++; });
+  return Object.keys(r).map(function (n) { return r[n]; }).filter(function (x) { return x.valeur > 0; }).sort(function (a, b) { return b.valeur - a.valeur; });
+}
+function ouvrirStats() {
+  erreur(); ecran('', 'Chargement…');
+  Promise.all([chercherLignes(), serveur('bilan')]).then(function (r) {
+    bilans = r[1]; sDebut = debutPeriode(donnees.aujourdhui, radio('sPeriode')); montrerStats(); ecran('stats');
+  }).catch(function (e) { ecran('accueil'); erreur(e); });
+}
+function graphiqueMois(t, an) {
+  var z = el('div'), g = el('div', undefined, 'colonnes'), leg = el('p', undefined, 'legende'), v = [], max = 0;
+  for (var m = 0; m < 12; m++) {
+    var d = an + '-' + ('0' + (m + 1)).slice(-2) + '-01', x = totaux(entre(t, d, decaler(d, 'mois', 1))); x.debut = d; v.push(x); max = Math.max(max, x.recettes, x.depenses);
+  }
+  if (!max) return null;
+  leg.append(el('i', undefined, 'r'), el('span', 'Recettes'), el('i', undefined, 'd'), el('span', 'Dépenses')); z.append(leg, g);
+  v.forEach(function (x, i) {
+    var b = bouton('', function () { document.querySelector('input[name=sPeriode][value=mois]').checked = true; sDebut = x.debut; montrerStats(); }), h = el('span', undefined, 'paire');
+    b.className = 'colonne'; b.setAttribute('aria-label', nomPeriode(x.debut, 'mois') + ' : recettes ' + euros(x.recettes) + ', dépenses ' + euros(x.depenses)); b.title = b.getAttribute('aria-label');
+    ['recettes', 'depenses'].forEach(function (k) { var c = el('i', undefined, k[0]); c.style.height = (x[k] ? Math.max(2, Math.abs(x[k]) / max * 100) : 0) + '%'; h.appendChild(c); });
+    b.append(h, el('small', MOIS[i][0].toUpperCase())); g.appendChild(b);
+  });
+  z.appendChild(el('p', 'Touche un mois pour voir le détail.', 'doux petit'));
+  return z;
+}
+function montrerStats() {
+  var t = radio('sPeriode'), fin = decaler(sDebut, t, 1), avantD = decaler(sDebut, t, -1), tout = payees(), ici = entre(tout, sDebut, fin);
+  var x = totaux(ici), p = totaux(entre(tout, avantD, sDebut)), n = nombreEvenements(sDebut, fin, t), z = $('sCorps'); z.textContent = '';
+  var nomAvant = t === 'annee' ? avantD.slice(0, 4) : t === 'mois' ? MOIS[Number(avantD.slice(5, 7)) - 1] : 'sem. d\'avant', av = function (v) { return nomAvant + ' : ' + v; };
+  var dates = tout.map(function (l) { return l.date; }).filter(Boolean).concat(donnees.aujourdhui).sort();
+  $('sNom').textContent = nomPeriode(sDebut, t);
+  $('sAvant').disabled = debutPeriode(dates[0], t) >= sDebut; $('sApres').disabled = debutPeriode(dates[dates.length - 1], t) <= sDebut;
+  var hero = el('div', undefined, 'heros'); hero.append(el('span', x.resultat < 0 ? 'Perte' : 'Bénéfice'), el('strong', euros(x.resultat), couleur(x.resultat)), el('small', av(euros(p.resultat)))); z.appendChild(hero);
+  var g = el('div', undefined, 'chiffres');
+  g.append(chiffre('Recettes', euros(x.recettes), av(euros(p.recettes))), chiffre('Dépenses', euros(x.depenses), av(euros(p.depenses))), chiffre('Événements', String(n), av(String(nombreEvenements(avantD, sDebut, t)))));
+  z.appendChild(g);
+  if (t === 'annee') {
+    var b = bilans.filter(function (y) { return String(y.annee) === sDebut.slice(0, 4); })[0], gm = graphiqueMois(tout, sDebut.slice(0, 4));
+    if (b && (b.total.recettes !== x.recettes || b.total.depenses !== x.depenses)) z.appendChild(el('p', 'L\'onglet Bilan ' + b.annee + ' affiche ' + euros(b.total.resultat) + '. Une ligne est sûrement datée d\'une autre année que son tableau.', 'retard'));
+    if (gm) z.append(el('h2', 'Mois par mois'), gm);
+  }
+  var types = parType(ici.filter(function (l) { return l.genre === 'Dépense'; })), rec = parType(ici.filter(function (l) { return l.genre === 'Recette'; }));
+  z.appendChild(el('h2', 'Dépenses par type')); z.appendChild(types.length ? barres(types) : el('p', 'Aucune dépense sur cette période.', 'doux'));
+  if (rec.length) z.append(el('h2', 'Recettes par type'), barres(rec));
+  // Le bénéfice d'un événement reste complet, même s'il est payé sur plusieurs périodes.
+  var evs = evenementsConnus().filter(function (e) { return ici.some(function (l) { return l.evenement === e.nom; }); }).map(function (e) { e.t = totaux(tout.filter(function (l) { return l.evenement === e.nom; })); return e; })
+    .sort(function (a, c) { return c.t.resultat - a.t.resultat; });
+  z.appendChild(el('h2', 'Bénéfice par événement'));
+  z.appendChild(el('p', evs.length ? 'Entrées moins dépenses, sur toute la vie de l\'événement. Touche-le pour le détail.' : 'Aucun mouvement d\'événement sur cette période.', 'doux petit'));
+  evs.forEach(function (e) {
+    var k = bouton('', function () { ouvrirEvenement(e.nom); }), s1 = el('span'); k.className = 'element';
+    s1.append(el('strong', e.nom), el('small', 'Entrées ' + euros(e.t.recettes) + ', dépenses ' + euros(e.t.depenses))); k.append(s1, el('b', euros(e.t.resultat), couleur(e.t.resultat))); z.appendChild(k);
+  });
+  if (evs.length > 2) z.appendChild(el('p', 'Bénéfice moyen : ' + euros(cent(evs.reduce(function (s0, e) { return s0 + e.t.resultat; }, 0) / evs.length)) + ' par événement.'));
+  var frais = totaux(ici.filter(function (l) { return l.evenement === FRAIS; })), d1 = el('dl');
+  function ligne(nom, v) { var r = el('div'); r.append(el('dt', nom), el('dd', v)); d1.appendChild(r); }
+  if (frais.recettes) ligne('Frais généraux, recettes', euros(frais.recettes));
+  ligne('Frais généraux, dépenses', euros(frais.depenses));
+  var att = resteAttente(lignes); ligne('Reste à encaisser aujourd\'hui', euros(att.recettes)); ligne('Reste à payer aujourd\'hui', euros(att.depenses));
+  z.append(el('h2', 'À côté des événements'), d1);
+  var sansDate = tout.filter(function (l) { return !l.date; }).length;
+  if (sansDate) z.appendChild(el('p', sansDate + (sansDate > 1 ? ' lignes sans date ne sont pas comptées.' : ' ligne sans date n\'est pas comptée.'), 'retard'));
+}
+function resteAttente(t) {
+  return totaux(t.filter(function (x) { return x.genre === 'En attente'; }).map(function (x) { return { genre: x.sens, montant: x.montant }; }));
+}
+function ouvrirEvenement(nom) {
+  var siennes = lignes.filter(function (x) { return x.evenement === nom; }), pay = siennes.filter(function (x) { return x.genre === 'Recette' || x.genre === 'Dépense'; });
+  var t = totaux(pay), att = resteAttente(siennes), z = $('eCorps'), g = el('div', undefined, 'chiffres'), hero = el('div', undefined, 'heros'); z.textContent = ''; erreur();
+  $('eTitre').textContent = nom;
+  hero.append(el('span', t.resultat < 0 ? 'Perte' : 'Bénéfice'), el('strong', euros(t.resultat), couleur(t.resultat)));
+  if (att.recettes || att.depenses) hero.append(el('small', 'Avec les factures en attente : ' + euros(cent(t.resultat + att.resultat))));
+  g.append(chiffre('Recettes', euros(t.recettes), att.recettes ? 'À encaisser : ' + euros(att.recettes) : ''), chiffre('Dépenses', euros(t.depenses), att.depenses ? 'À payer : ' + euros(att.depenses) : '')); z.append(hero, g);
+  var types = parType(pay.filter(function (x) { return x.genre === 'Dépense'; }));
+  if (types.length) z.append(el('h2', 'Dépenses par type'), barres(types));
+  z.appendChild(el('h2', 'Toutes les lignes')); siennes.forEach(function (x) { z.appendChild(elementLigne(x, 'statEvenement')); });
+  ecran('statEvenement');
+}
+
+// ----- Nouvelle version -----
+var VERSION = 'c817ad8217fc', nouvelleVersion = '', vuVersion = 0;
+/** Compare avec la version en ligne, à l'ouverture, au retour dans l'app et toutes les 15 minutes. */
+function chercherVersion() {
+  if (document.hidden || Date.now() - vuVersion < 60000) return;
+  vuVersion = Date.now();
+  fetch('version.json?t=' + vuVersion, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+    nouvelleVersion = /^[0-9a-f]{12}$/.test(v.version) && v.version !== VERSION ? v.version : ''; montrerMaj();
+  }).catch(function () { /* hors ligne : on réessaiera */ });
+}
+/** Jamais pendant une saisie : mettre à jour recharge la page. */
+function montrerMaj() { $('maj').hidden = !nouvelleVersion || !/^(accueil|connexion|codes)$/.test(ouvert); }
 
 // ----- Paiement -----
 function ouvrirPaiement(f) {
@@ -858,10 +1220,28 @@ $('tAvance').onclick = function () { choisirMembre('L\'asso avance de l\'argent 
 $('tRembourser').onclick = function () { choisirMembre('Quel compte solder ?', donnees.comptes.filter(function (c) { return c.solde; }), ouvrirSolde); };
 $('tAttente').onclick = function () { erreur(); ecran('suiviAttente'); };
 $('tSuiviDevis').onclick = function () { erreur(); ecran('suiviDevis'); };
+$('sansDoc').onclick = function () { erreur(); doc = { sans: true, images: [], texte: '' }; nouveauDoc(); };
+$('tHistorique').onclick = function () { $('hCherche').value = ''; $('hGenre').value = ''; ouvrirHistorique(); };
+$('hCherche').oninput = $('hAnnee').onchange = $('hGenre').onchange = function () { combien = 40; listerLignes(); };
+$('hPlus').onclick = function () { combien += 40; listerLignes(); };
+$('ficheCorriger').onclick = ouvrirCorrection; $('ficheSupprimer').onclick = ouvrirSuppression; $('cOk').onclick = corriger; $('supOk').onclick = supprimer;
+$('ficheRetour').onclick = function () { erreur(); ecran(origine); };
+$('eRetour').onclick = function () { erreur(); ecran('stats'); };
+document.querySelectorAll('[data-fiche]').forEach(function (b) { b.onclick = function () { erreur(); ecran('fiche'); }; });
+document.querySelectorAll('input[name=cSens]').forEach(function (i) { i.onchange = function () { typesCorrection(); $('cMode').value = ''; adapterCorrection(); }; });
+$('cEvenement').onchange = function () { $('cDateEv').value = donnees.datesEvenements[$('cEvenement').value] || ''; adapterCorrection(); };
+$('tStats').onclick = ouvrirStats;
+document.querySelectorAll('input[name=sPeriode]').forEach(function (i) { i.onchange = function () { sDebut = debutPeriode(donnees.aujourdhui, i.value); montrerStats(); }; });
+$('sAvant').onclick = function () { sDebut = decaler(sDebut, radio('sPeriode'), -1); montrerStats(); };
+$('sApres').onclick = function () { sDebut = decaler(sDebut, radio('sPeriode'), 1); montrerStats(); };
+$('majOk').onclick = function () { location.replace('./?v=' + nouvelleVersion + '#' + script); };
+document.addEventListener('visibilitychange', chercherVersion); setInterval(chercherVersion, 15 * 60000);
 document.querySelectorAll('[data-retour]').forEach(function (b) { b.onclick = function () { erreur(); ecran('accueil'); }; });
 // La touche Retour d'Android revient à l'accueil au lieu de fermer l'app.
 window.addEventListener('popstate', function () {
   if (!PROFONDS.test(ouvert)) return;
+  if (/^(fiche|corriger|supprimer)$/.test(ouvert)) { erreur(); return ecran(origine); }
+  if (ouvert === 'statEvenement') { erreur(); return ecran('stats'); }
   erreur(); lecture++; doc = null; if (ouvert === 'fini') charger(); else ecran('accueil');
 });
 $('evenement').onchange = function () { $('nouveau').hidden = $('evenement').value !== NOUVEAU; };
